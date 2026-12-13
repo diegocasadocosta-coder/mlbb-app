@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v25</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v26</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -120,7 +120,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div style="display:grid;grid-template-columns:64px 1fr 280px;gap:14px;margin-top:14px;align-items:start">
   <div class="resumo" style="padding:10px;display:grid;gap:8px" id="ferramentas"></div>
   <div>
-   <div id="mapa" style="margin:0;max-width:none"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
+   <div id="mapa" style="margin:0 auto;max-width:620px"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
    <canvas id="desenho" width="900" height="900"></canvas></div>
    <div class="filtros">
     <button onclick="salvarPasso()">Salvar passo</button>
@@ -246,7 +246,7 @@ const pos=e=>{const r=cv.getBoundingClientRect();
 cv.onmousedown=e=>{const[x,y]=pos(e);
  if(ferramenta==='ponto'){pontos.push([(x/9).toFixed(1),(y/9).toFixed(1)]);
   localStorage.setItem('pontos',JSON.stringify(pontos));desenharPontos()}
- else if(ferramenta==='heroi'){const nome=prompt('Nome do herói:');if(!nome)return;
+ else if(ferramenta==='heroi'){const nome=heroiSelecionadoMapa;if(!nome){alert('Primeiro clique num herói da lista Aliados/Inimigos à direita, depois clique no mapa.');return}
   const img=new Image();img.onload=()=>{ctx.save();ctx.beginPath();
    ctx.arc(x,y,34,0,7);ctx.clip();ctx.drawImage(img,x-34,y-34,68,68);ctx.restore();
    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.strokeStyle='#4da3ff';ctx.lineWidth=5;ctx.stroke();
@@ -268,6 +268,7 @@ mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain
   ctx.drawImage(img,x-36,y-36,72,72);ctx.restore();ctx.beginPath();ctx.arc(x,y,36,0,7);
   ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};
  img.src='heroes/'+slug(nome)+'.png'};
+let heroiSelecionadoMapa='';
 let segundos=0;
 function relogio(d){segundos=Math.max(0,segundos+d);
  document.getElementById('relogio').textContent=
@@ -277,25 +278,12 @@ function relogio(d){segundos=Math.max(0,segundos+d);
  b.style.borderRadius='8px';b.onclick=()=>ctx.strokeStyle=cor;
  document.getElementById('cores').appendChild(b)});
 function listaMacro(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
- const linha=(n,i,cor)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #3a3a44">
-  <span style="color:${cor}">${funcoes[i]}</span><span>${n||'Herói'}</span></div>`;
- document.getElementById('aliadosMacro').innerHTML=funcoes.map((f,i)=>linha(draft.aliados[i],i,'#4da3ff')).join('');
- document.getElementById('inimigosMacro').innerHTML=funcoes.map((f,i)=>linha(draft.inimigos[i],i,'#ff5a5a')).join('')}
-listaMacro();setInterval(listaMacro,3000);
-mostrarPassos();
-function limparMapa(){pontos=[];localStorage.setItem('pontos','[]');desenharPontos()}
-let capturando=false;
-async function captura(){const r=await fetch(capturando?'/parar':'/iniciar',{method:'POST'});
- const d=await r.json();capturando=d.capturando;status()}
-async function status(){try{const d=await(await fetch('/status')).json();capturando=d.capturando;
- document.getElementById('status').textContent=capturando?'● Capturando… jogue normalmente, pode minimizar.':'● Parado — abra o jogo/OBS e aperte INICIAR CAPTURA.';
- const b=document.getElementById('btnCaptura');
- b.textContent=capturando?'■ PARAR E SALVAR':'▶ INICIAR CAPTURA';b.classList.toggle('stop',capturando);
- document.getElementById('eventos').innerHTML=d.eventos.length?d.eventos.join('<br>'):'Nenhum evento ainda.';
- }catch(e){}}
-setInterval(()=>{if(document.getElementById('aba-captura').classList.contains('on'))status()},3000);
-async function salvos(){const d=await(await fetch('/salvos')).json();
- document.getElementById('salvos').textContent=d.texto+
- `\n\nDraft salvo: ${JSON.stringify(draft)}\nPontos no mapa: ${pontos.length}`}
+ const linha=(n,f,cor)=>`<div onclick="selecionarHeroiMapa('${n||''}')" style="cursor:pointer;padding:6px 4px;border-bottom:1px solid #22345e;color:${cor}">${f} — <b>${n||'vazio'}</b></div>`;
+ document.getElementById('aliadosMacro').innerHTML=funcoes.map((f,idx)=>linha(draft.aliados[idx],f,'#4da3ff')).join('');
+ document.getElementById('inimigosMacro').innerHTML=funcoes.map((f,idx)=>linha(draft.inimigos[idx],f,'#ff5a5a')).join('')}
+function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draft.');return}
+ heroiSelecionadoMapa=n;ferramenta='heroi';
+ document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
+ alert(n+' selecionado. Agora clique no ponto do mapa.')}
 carregar();desenharPontos();abrir('inicio');
 </script></body></html>
