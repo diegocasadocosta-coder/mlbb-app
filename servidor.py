@@ -115,25 +115,6 @@ def atualizar_atalho():
         pass  # atalho e conveniencia; nunca impede o aplicativo de abrir
 
 
-if __name__ == "__main__":
-    auto_atualizar()
-    atualizar_atalho()
-    servidor = None
-    # Se uma copia antiga ainda estiver rodando na porta, usa a proxima livre
-    # e abre o navegador nela: a versao nova nunca fica escondida atras da velha.
-    for porta in range(8775, 8795):
-        try:
-            servidor = ThreadingHTTPServer(("127.0.0.1", porta), Handler)
-            break
-        except OSError:
-            continue
-    if servidor is None:
-        print("Nao consegui abrir o aplicativo: todas as portas locais ocupadas.")
-        raise SystemExit(1)
-    print(f"Aplicativo MLBB {VERSAO} em http://localhost:{porta} - feche esta janela para encerrar.", flush=True)
-    webbrowser.open(f"http://localhost:{porta}/?v={VERSAO}")
-    servidor.serve_forever()
-
 # --- atualização automática via GitHub do Diego ---
 VERSAO = 23
 REPO_RAW = "https://raw.githubusercontent.com/diegocasadocosta-coder/mlbb-app/main"
@@ -158,3 +139,22 @@ def auto_atualizar():
         print("Atualizado. Reinicie o aplicativo para usar a versão nova.")
     except Exception as e:
         print("Sem atualização automática desta vez:", e)
+
+if __name__ == "__main__":
+    auto_atualizar()
+    atualizar_atalho()
+    servidor = None
+    # Se uma copia antiga ainda estiver rodando na porta, usa a proxima livre
+    # e abre o navegador nela: a versao nova nunca fica escondida atras da velha.
+    for porta in range(8775, 8795):
+        try:
+            servidor = ThreadingHTTPServer(("127.0.0.1", porta), Handler)
+            break
+        except OSError:
+            continue
+    if servidor is None:
+        print("Nao consegui abrir o aplicativo: todas as portas locais ocupadas.")
+        raise SystemExit(1)
+    print(f"Aplicativo MLBB {VERSAO} em http://localhost:{porta} - feche esta janela para encerrar.", flush=True)
+    webbrowser.open(f"http://localhost:{porta}/?v={VERSAO}")
+    servidor.serve_forever()
