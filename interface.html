@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v32</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v33</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -270,12 +270,15 @@ cv.onmousedown=e=>{const[x,y]=pos(e);
    ctx.arc(x,y,34,0,7);ctx.clip();ctx.drawImage(img,x-34,y-34,68,68);ctx.restore();
    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.strokeStyle='#4da3ff';ctx.lineWidth=5;ctx.stroke();
    ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};img.src='heroes/'+slug(nome)+'.png'}
- else{desenhando=true;ultimo=[x,y];
+ else{if(ferramenta==='apagar'){pontos=pontos.filter(([px,py])=>Math.hypot(px*9-x,py*9-y)>45);
+   localStorage.setItem('pontos',JSON.stringify(pontos));desenharPontos()}
+  desenhando=true;ultimo=[x,y];
   ctx.globalCompositeOperation=ferramenta==='apagar'?'destination-out':'source-over'}};
 cv.onmousemove=e=>{if(!desenhando)return;const[x,y]=pos(e);
  ctx.beginPath();ctx.moveTo(ultimo[0],ultimo[1]);ctx.lineTo(x,y);ctx.stroke();ultimo=[x,y]};
 cv.onmouseup=cv.onmouseleave=()=>{desenhando=false;ctx.globalCompositeOperation='source-over'};
 function limparDesenho(){ctx.clearRect(0,0,900,900)}
+function limparMapa(){pontos=[];localStorage.setItem('pontos','[]');desenharPontos();limparDesenho()}
 let passos=JSON.parse(localStorage.getItem('passos')||'[]');
 function salvarPasso(){passos.push(cv.toDataURL());localStorage.setItem('passos',JSON.stringify(passos));mostrarPassos()}
 function mostrarPassos(){document.getElementById('passos').innerHTML=
