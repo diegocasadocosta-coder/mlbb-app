@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v26</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v27</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -120,7 +120,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div style="display:grid;grid-template-columns:64px 1fr 280px;gap:14px;margin-top:14px;align-items:start">
   <div class="resumo" style="padding:10px;display:grid;gap:8px" id="ferramentas"></div>
   <div>
-   <div id="mapa" style="margin:0 auto;max-width:620px"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
+   <div id="mapa" style="margin:0 auto;max-width:780px"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
    <canvas id="desenho" width="900" height="900"></canvas></div>
    <div class="filtros">
     <button onclick="salvarPasso()">Salvar passo</button>
@@ -155,6 +155,11 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  Draft com IA, macro, VOD e relatórios completos vivem no painel MLBB Análise de Treinos.</div>
 </section>
 </main>
+<div id="caixaHerois" style="display:none;position:fixed;inset:40px;background:#0d1220;border:2px solid #c9a227;border-radius:18px;z-index:99;padding:18px;overflow:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#d8c690">Escolha o herói para colocar no mapa</h2>
+ <button onclick="document.getElementById('caixaHerois').style.display='none'" style="font-size:18px;padding:8px 16px">Fechar ✕</button></div>
+ <input id="buscaMapa" placeholder="Buscar herói..." oninput="gradeMapa()" style="width:100%;padding:12px;margin:12px 0;border-radius:10px">
+ <div id="gradeMapa" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px"></div></div>
 <div id="infoHeroi"></div>
 <script>
 const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["salvos","Salvos"],["ajuda","Ajuda"]];
@@ -237,7 +242,7 @@ let ferramenta='ponto',desenhando=false,ultimo=null;
 [['ponto','📍 Ponto'],['rota','➜ Desenhar rota'],['heroi','🦸 Colocar herói'],['apagar','🧽 Apagar']]
 .forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;
  if(id==='ponto')b.classList.add('on');
- b.onclick=()=>{ferramenta=id;document.querySelectorAll('#ferramentas button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+ b.onclick=()=>{ferramenta=id;document.querySelectorAll('#ferramentas button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(id==='heroi'){document.getElementById('caixaHerois').style.display='block';gradeMapa()}};
  document.getElementById('ferramentas').appendChild(b)});
 const cv=document.getElementById('desenho'),ctx=cv.getContext('2d');
 ctx.lineWidth=7;ctx.lineCap='round';ctx.strokeStyle='#ffd94d';
@@ -269,6 +274,12 @@ mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain
   ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};
  img.src='heroes/'+slug(nome)+'.png'};
 let heroiSelecionadoMapa='';
+function gradeMapa(){const termo=(document.getElementById('buscaMapa').value||'').toLowerCase();
+ const g=document.getElementById('gradeMapa');g.innerHTML='';
+ herois.filter(n=>n.toLowerCase().includes(termo)).forEach(n=>{const d=document.createElement('div');
+  d.className='heroi';d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
+  d.onclick=()=>{heroiSelecionadoMapa=n;document.getElementById('caixaHerois').style.display='none';
+   alert(n+' selecionado. Agora clique no ponto do mapa.')};g.appendChild(d)})}
 let segundos=0;
 function relogio(d){segundos=Math.max(0,segundos+d);
  document.getElementById('relogio').textContent=
