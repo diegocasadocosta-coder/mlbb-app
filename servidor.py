@@ -134,7 +134,8 @@ def auto_atualizar():
         for rel in arquivos:
             destino = os.path.join(BASE, rel)
             os.makedirs(os.path.dirname(destino), exist_ok=True)
-            with urllib.request.urlopen(REPO_RAW + "/" + rel, timeout=30) as r:
+            req = urllib.request.Request(REPO_RAW + "/" + rel, headers={"Accept": "application/vnd.github.raw", "User-Agent": "MLBB-App"})
+            with urllib.request.urlopen(req, timeout=30, context=ssl._create_unverified_context()) as r:
                 dados = r.read()
             with open(destino, "wb") as f:
                 f.write(dados)
