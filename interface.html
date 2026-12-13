@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v33</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v34</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -117,7 +117,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
    <span style="color:#b8b4a8">Clássico</span>
   </div>
  </div>
- <div style="display:grid;grid-template-columns:64px 1fr 280px;gap:14px;margin-top:14px;align-items:start">
+ <div style="display:grid;grid-template-columns:180px 1fr 280px;gap:14px;margin-top:14px;align-items:start">
   <div class="resumo" style="padding:10px;display:grid;gap:8px" id="ferramentas"></div>
   <div>
    <div id="mapa" style="margin:0 auto;max-width:780px"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
@@ -169,7 +169,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 <script>
 const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["salvos","Salvos"],["ajuda","Ajuda"]];
 const nav=document.getElementById('nav');
-ABAS.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;
+ABAS.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;b.id='nav-'+id;
  b.onclick=()=>abrir(id);nav.appendChild(b)});
 function abrir(id){document.querySelectorAll('.aba').forEach(a=>a.classList.remove('on'));
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
@@ -239,10 +239,8 @@ function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
  const circulo=(n,i)=>`<span class="ban-circulo">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:i+1}</span>`;
  document.getElementById('bansAzul').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i],i)).join('');
  document.getElementById('bansVermelho').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i+5],i)).join('');
- document.getElementById('sugestoes').innerHTML=META
-  .filter(([n])=>!draft.aliados.includes(n)&&!draft.inimigos.includes(n)&&!draft.bans.includes(n))
-  .map(([n,pc],i)=>`${i+1}. <b>${n}</b> <span style="color:#ffd94d">${pc} presença</span>`).join('<br>')||'Meta todo escolhido/banido.'}
-function resumo(){slots();document.getElementById('resumoDraft').innerHTML=
+}
+function resumo(){slots();listaMacro();document.getElementById('resumoDraft').innerHTML=
  `<b>Meu time:</b> ${draft.aliados.join(', ')||'—'}<br><b>Inimigo:</b> ${draft.inimigos.join(', ')||'—'}<br><b>Bans:</b> ${draft.bans.join(', ')||'—'}`}
 let pontos=JSON.parse(localStorage.getItem('pontos')||'[]');
 const mapa=document.getElementById('mapa');
@@ -327,5 +325,5 @@ function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draf
  document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
  alert(n+' selecionado. Agora clique no ponto do mapa.')}
 const _ml=localStorage.getItem('mapaLargura');if(_ml)document.getElementById('mapa').style.maxWidth=_ml+'px';
-carregar();desenharPontos();abrir('inicio');
+carregar();desenharPontos();mostrarPassos();abrir('inicio');
 </script></body></html>
