@@ -127,8 +127,8 @@ def auto_atualizar():
         if nova <= VERSAO:
             return
         print(f"Versão nova v{nova} encontrada. Atualizando...")
-        with urllib.request.urlopen(REPO_RAW + "/arquivos.json", timeout=8) as r:
-            arquivos = _json.load(r)
+        with urllib.request.urlopen(REPO_RAW + "/versao.json", timeout=8) as r:
+            arquivos = _json.load(r).get("arquivos", [])
         for rel in arquivos:
             destino = os.path.join(BASE, rel)
             os.makedirs(os.path.dirname(destino), exist_ok=True)
