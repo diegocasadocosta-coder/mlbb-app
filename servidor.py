@@ -120,16 +120,16 @@ VERSAO = 26
 REPO_RAW = "https://api.github.com/repos/diegocasadocosta-coder/mlbb-app/contents"
 
 def auto_atualizar():
-    import urllib.request, json as _json
+    import urllib.request, ssl, json as _json
     try:
         req = urllib.request.Request(REPO_RAW + "/versao.json", headers={"Accept": "application/vnd.github.raw", "User-Agent": "MLBB-App"})
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15, context=ssl._create_unverified_context()) as r:
             nova = _json.load(r).get("versao", VERSAO)
         if nova <= VERSAO:
             return
         print(f"Versão nova v{nova} encontrada. Atualizando...")
         req = urllib.request.Request(REPO_RAW + "/versao.json", headers={"Accept": "application/vnd.github.raw", "User-Agent": "MLBB-App"})
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15, context=ssl._create_unverified_context()) as r:
             arquivos = _json.load(r).get("arquivos", [])
         for rel in arquivos:
             destino = os.path.join(BASE, rel)
