@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v28</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v29</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -122,6 +122,10 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   <div>
    <div id="mapa" style="margin:0 auto;max-width:780px"><img src="mapa-jogo.png?v=25" alt="Mapa MLBB">
    <canvas id="desenho" width="900" height="900"></canvas></div>
+   <div style="display:flex;align-items:center;gap:10px;margin-top:10px;color:#b8b4a8">
+    Tamanho do mapa <input type="range" min="520" max="980" value="780" style="flex:1"
+     oninput="document.getElementById('mapa').style.maxWidth=this.value+'px';localStorage.setItem('mapaLargura',this.value)">
+   </div>
    <div class="filtros">
     <button onclick="salvarPasso()">Salvar passo</button>
     <button onclick="limparDesenho()">Limpar desenho</button>
@@ -158,6 +162,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 <div id="caixaHerois" style="display:none;position:fixed;inset:40px;background:#0d1220;border:2px solid #c9a227;border-radius:18px;z-index:99;padding:18px;overflow:auto">
  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#d8c690">Escolha o herói para colocar no mapa</h2>
  <button onclick="document.getElementById('caixaHerois').style.display='none'" style="font-size:18px;padding:8px 16px">Fechar ✕</button></div>
+ <div id="classesMapa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
  <input id="buscaMapa" placeholder="Buscar herói..." oninput="gradeMapa()" style="width:100%;padding:12px;margin:12px 0;border-radius:10px">
  <div id="gradeMapa" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px"></div></div>
 <div id="infoHeroi"></div>
@@ -274,9 +279,15 @@ mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain
   ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};
  img.src='heroes/'+slug(nome)+'.png'};
 let heroiSelecionadoMapa='';
+let classeMapa='Todos';
+['Todos','Tank','Fighter','Assassin','Mage','Marksman','Support'].forEach(c=>{
+ const b=document.createElement('button');b.textContent=c;b.className='filtros-btn';
+ if(c==='Todos')b.classList.add('on');
+ b.onclick=()=>{classeMapa=c;document.querySelectorAll('#classesMapa button').forEach(x=>x.classList.remove('on'));b.classList.add('on');gradeMapa()};
+ document.getElementById('classesMapa').appendChild(b)});
 function gradeMapa(){const termo=(document.getElementById('buscaMapa').value||'').toLowerCase();
  const g=document.getElementById('gradeMapa');g.innerHTML='';
- herois.filter(n=>n.toLowerCase().includes(termo)).forEach(n=>{const d=document.createElement('div');
+ herois.filter(n=>n.toLowerCase().includes(termo)&&(classeMapa==='Todos'||(roles[n]||[]).includes(classeMapa))).forEach(n=>{const d=document.createElement('div');
   d.className='heroi';d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
   d.onclick=()=>{heroiSelecionadoMapa=n;document.getElementById('caixaHerois').style.display='none';
    alert(n+' selecionado. Agora clique no ponto do mapa.')};g.appendChild(d)})}
@@ -296,5 +307,6 @@ function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draf
  heroiSelecionadoMapa=n;ferramenta='heroi';
  document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
  alert(n+' selecionado. Agora clique no ponto do mapa.')}
+const _ml=localStorage.getItem('mapaLargura');if(_ml)document.getElementById('mapa').style.maxWidth=_ml+'px';
 carregar();desenharPontos();abrir('inicio');
 </script></body></html>
