@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v34</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v35</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -90,7 +90,16 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
   <div id="bansAzul" style="display:flex;gap:10px"></div>
   <div style="text-align:center"><b style="font-size:19px">Draft · BO7 · Jogo 1</b><br>
-  <span style="color:#b8b4a8">Clique no herói para adicionar ao modo escolhido</span></div>
+  <span style="color:#b8b4a8">Clique no herói para adicionar ao modo escolhido</span>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">
+   <b id="tempoDraft" style="font-size:38px;color:#ffd94d;min-width:110px">00:30</b>
+   <button class="filtros-btn" onclick="iniciarTempo()">▶ Iniciar</button>
+   <button class="filtros-btn" onclick="pausarTempo()">⏸ Pausar</button>
+   <button class="filtros-btn" onclick="reiniciarTempo()">↺ Reiniciar</button>
+   <select id="duracaoDraft" onchange="reiniciarTempo()" style="padding:9px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44">
+    <option value="30">30s por escolha</option><option value="45">45s</option>
+    <option value="60">60s</option><option value="300">5 min total</option></select>
+  </div></div>
   <div id="bansVermelho" style="display:flex;gap:10px"></div>
  </div>
  <div style="display:grid;grid-template-columns:280px 1fr 320px;gap:16px;margin-top:16px;align-items:start">
@@ -308,6 +317,16 @@ function gradeMapa(){const termo=(document.getElementById('buscaMapa').value||''
    d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
    d.onclick=()=>{heroiSelecionadoMapa=n;document.getElementById('caixaHerois').style.display='none';
     alert(n+' selecionado. Agora clique no ponto do mapa.')};g.appendChild(d)})})}
+let tempoRestante=30,tempoIntervalo=null;
+function mostrarTempo(){const el=document.getElementById('tempoDraft');if(!el)return;
+ el.textContent=String(Math.floor(tempoRestante/60)).padStart(2,'0')+':'+String(tempoRestante%60).padStart(2,'0');
+ el.style.color=tempoRestante<=5?'#ff5a5a':'#ffd94d'}
+function iniciarTempo(){if(tempoIntervalo)return;
+ tempoIntervalo=setInterval(()=>{if(tempoRestante>0){tempoRestante--;mostrarTempo()}
+  else{pausarTempo();alert('Tempo do draft acabou!')}},1000)}
+function pausarTempo(){clearInterval(tempoIntervalo);tempoIntervalo=null}
+function reiniciarTempo(){pausarTempo();
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
 let segundos=0;
 function relogio(d){segundos=Math.max(0,segundos+d);
  document.getElementById('relogio').textContent=
