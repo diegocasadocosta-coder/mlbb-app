@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v29</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v30</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -212,17 +212,23 @@ async function carregar(){herois=await(await fetch('heroes.json')).json();
  roles=await(await fetch('hero-roles.json')).json();grade();resumo()}
 function grade(){const termo=document.getElementById('busca').value.toLowerCase();
  const g=document.getElementById('grade');g.innerHTML='';
- herois.filter(n=>n.toLowerCase().includes(termo)&&(funcao==='Todos'||(roles[n]||[]).includes(funcao)))
- .forEach(n=>{const d=document.createElement('div');d.className='heroi';
-  d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
-  d.onmouseenter=e=>mostrarInfo(n,e);d.onmousemove=moverInfo;d.onmouseleave=()=>info.style.display='none';
-  d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
-  if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
-  if(draft.bans.includes(n))d.classList.add('banido');
-  d.onclick=()=>{const l=draft[modo];const i=l.indexOf(n);
-   if(i>=0)l.splice(i,1);else if(l.length<(modo==='bans'?10:5))l.push(n);
-   localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()};
-  g.appendChild(d)})}
+ const classes=funcao==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[funcao];
+ classes.forEach(classe=>{
+  const lista=herois.filter(n=>n.toLowerCase().includes(termo)&&(roles[n]||[]).includes(classe));
+  if(!lista.length)return;
+  const titulo=document.createElement('h2');titulo.textContent=classe.toUpperCase();
+  titulo.style.cssText='grid-column:1/-1;color:#d8c690;letter-spacing:2px;margin:14px 0 2px;font-size:16px';
+  g.appendChild(titulo);
+  lista.forEach(n=>{const d=document.createElement('div');d.className='heroi';
+   d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
+   d.onmouseenter=e=>mostrarInfo(n,e);d.onmousemove=moverInfo;d.onmouseleave=()=>info.style.display='none';
+   d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
+   if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
+   if(draft.bans.includes(n))d.classList.add('banido');
+   d.onclick=()=>{const l=draft[modo];const idx=l.indexOf(n);
+    if(idx>=0)l.splice(idx,1);else if(l.length<(modo==='bans'?10:5))l.push(n);
+    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()};
+   g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
  const slot=(n,i,cor)=>`<div class="slot" style="border-left:4px solid ${cor}">
@@ -287,10 +293,17 @@ let classeMapa='Todos';
  document.getElementById('classesMapa').appendChild(b)});
 function gradeMapa(){const termo=(document.getElementById('buscaMapa').value||'').toLowerCase();
  const g=document.getElementById('gradeMapa');g.innerHTML='';
- herois.filter(n=>n.toLowerCase().includes(termo)&&(classeMapa==='Todos'||(roles[n]||[]).includes(classeMapa))).forEach(n=>{const d=document.createElement('div');
-  d.className='heroi';d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
-  d.onclick=()=>{heroiSelecionadoMapa=n;document.getElementById('caixaHerois').style.display='none';
-   alert(n+' selecionado. Agora clique no ponto do mapa.')};g.appendChild(d)})}
+ const classes=classeMapa==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[classeMapa];
+ classes.forEach(classe=>{
+  const lista=herois.filter(n=>n.toLowerCase().includes(termo)&&(roles[n]||[]).includes(classe));
+  if(!lista.length)return;
+  const titulo=document.createElement('h2');titulo.textContent=classe.toUpperCase();
+  titulo.style.cssText='grid-column:1/-1;color:#d8c690;letter-spacing:2px;margin:14px 0 2px;font-size:16px';
+  g.appendChild(titulo);
+  lista.forEach(n=>{const d=document.createElement('div');d.className='heroi';
+   d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
+   d.onclick=()=>{heroiSelecionadoMapa=n;document.getElementById('caixaHerois').style.display='none';
+    alert(n+' selecionado. Agora clique no ponto do mapa.')};g.appendChild(d)})})}
 let segundos=0;
 function relogio(d){segundos=Math.max(0,segundos+d);
  document.getElementById('relogio').textContent=
