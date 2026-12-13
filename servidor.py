@@ -116,7 +116,7 @@ def atualizar_atalho():
 
 
 # --- atualização automática via GitHub do Diego ---
-VERSAO = 28
+VERSAO = 29
 REPO_RAW = "https://api.github.com/repos/diegocasadocosta-coder/mlbb-app/contents"
 
 def auto_atualizar():
