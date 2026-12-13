@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>MLBB Análise de Treinos</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Segoe UI,system-ui,sans-serif}
+body{background:linear-gradient(rgba(5,5,8,.88),rgba(5,5,8,.94)),url(clare.webp?v=11) center/cover fixed #050508;color:#ece9e2;min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:2px solid #c9a227;background:rgba(8,8,12,.92)}
+.logo{font-size:27px;font-weight:800;color:#e8e4d8;letter-spacing:2px;text-transform:uppercase}
+.ligas{margin-left:auto;display:flex;gap:8px}
+.ligas span{border:1px solid #c9a227;color:#d8c690;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700}
+nav{display:flex;gap:6px;padding:12px 28px 0;flex-wrap:wrap}
+nav button{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:12px 12px 0 0;
+ padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer}
+nav button.on{background:#c9a227;color:#0b0b0e}
+main{padding:24px 28px}
+.aba{display:none}.aba.on{display:block;animation:surge .35s ease}
+@keyframes surge{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes brilho{0%,100%{box-shadow:0 0 0 rgba(201,162,39,0)}50%{box-shadow:0 0 26px rgba(201,162,39,.45)}}
+.card{animation:surge .5s ease both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}
+.heroi{transition:.18s}.heroi:hover{transform:translateY(-4px) scale(1.04);animation:brilho 1.2s infinite}
+.heroi img{transition:.25s}.heroi:hover img{transform:scale(1.12)}
+.heroi.escolhido{outline:3px solid #22c55e}.heroi.banido{outline:3px solid #e74c3c;filter:grayscale(.8)}
+nav button{transition:.15s}nav button:hover{transform:translateY(-2px)}
+.big{transition:.15s}.big:hover{transform:scale(1.03)}
+#mapa{transition:.2s}
+#infoHeroi{position:fixed;z-index:50;width:300px;background:rgba(8,10,16,.97);border:1px solid #c9a227;
+ border-radius:14px;padding:0 0 14px;display:none;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#infoHeroi img{width:100%;height:170px;object-fit:cover;border-radius:14px 14px 0 0}
+#infoHeroi h3{padding:10px 16px 2px;font-size:22px;letter-spacing:1px}
+#infoHeroi p{padding:2px 16px;color:#c9c5ba;line-height:1.55;font-size:14px}
+#infoHeroi .pc{color:#ffd94d;font-weight:800}
+.hero{text-align:center;padding:34px 0 10px}
+.hero h1{font-size:42px;letter-spacing:3px;color:#f4f1e8;text-shadow:0 2px 18px #000}
+.hero p{color:#b8b4a8;margin-top:8px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{background:linear-gradient(160deg,rgba(26,26,34,.95),rgba(12,12,16,.95));border:1px solid #3a3a44;border-radius:18px;
+ padding:26px;cursor:pointer;transition:.15s}
+.card:hover{border-color:#c9a227;box-shadow:0 8px 30px rgba(201,162,39,.18);transform:translateY(-3px)}
+.card h2{color:#d8c690;letter-spacing:2px;font-size:22px;margin-bottom:8px}
+.card p{color:#c9c5ba;line-height:1.5}
+.big{background:#22c55e;color:#06280f;border:0;border-radius:14px;padding:18px 34px;
+ font-size:19px;font-weight:800;cursor:pointer}
+.big.stop{background:#e74c3c;color:#fff}
+.status{font-size:17px;margin:14px 0}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filtros button,.filtros-btn{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:999px;
+ padding:9px 20px;font-weight:700;cursor:pointer}
+.filtros button.on{background:#c9a227;color:#0b0b0e}
+input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10px;padding:11px 14px;font-size:15px;width:280px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px;margin-top:16px}
+.heroi{background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.heroi img{border-radius:50%;border:3px solid #3a3a44}
+.heroi:hover img{border-color:#c9a227}
+.slot{border:1px solid #3a3a44;border-radius:12px;padding:14px;margin-bottom:12px;min-height:96px;font-size:17px;
+ display:flex;align-items:center;gap:10px;background:rgba(10,14,24,.75)}
+.slot img{width:68px;height:68px;border-radius:50%;object-fit:cover}
+.ban-circulo{width:68px;height:68px;font-size:20px;border-radius:50%;border:2px solid #3a3a44;display:inline-flex;
+ align-items:center;justify-content:center;font-weight:800;background:rgba(10,14,24,.8);overflow:hidden}
+.ban-circulo img{width:100%;height:100%;object-fit:cover}
+.heroi{background:#101a30;border:1px solid #22345e;border-radius:14px;overflow:hidden;cursor:pointer;text-align:center}
+.heroi:hover{border-color:#c9a227}
+.heroi img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.heroi div{padding:5px 2px;font-size:12px;font-weight:700;background:transparent}
+.resumo{background:#101a30;border:1px solid #22345e;border-radius:14px;padding:16px 20px;line-height:1.7;font-size:15px}
+#mapa{position:relative;max-width:760px;margin:16px auto;cursor:crosshair}
+#mapa img{width:100%;border-radius:16px;border:1px solid #22345e;display:block}
+#desenho{position:absolute;inset:0;width:100%;height:100%}
+.ponto{position:absolute;width:16px;height:16px;border-radius:50%;background:#ffd94d;border:2px solid #0b0d13;transform:translate(-50%,-50%)}
+pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
+</style></head><body>
+<header><div class="logo">⚔ MLBB · Análise de Treinos</div>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v23</span></div></header>
+<nav id="nav"></nav>
+<main>
+<section class="aba" id="aba-inicio">
+ <div class="hero"><h1>FERRAMENTAS DE TREINAMENTO MLBB</h1>
+ <p>Draft · Macro · Meta MPL Ásia · Captura automática · Relatórios do time</p></div>
+ <div class="cards" id="cards"></div>
+</section>
+<section class="aba" id="aba-captura">
+ <h1>Captura automática</h1>
+ <p class="status" id="status">● Parado — abra o jogo/OBS e aperte INICIAR CAPTURA.</p>
+ <button class="big" id="btnCaptura" onclick="captura()">▶ INICIAR CAPTURA</button>
+ <h2 style="margin:24px 0 10px">Eventos detectados</h2>
+ <div class="resumo" id="eventos">Nenhum evento ainda.</div>
+</section>
+<section class="aba" id="aba-draft" style="background:linear-gradient(90deg,rgba(16,60,140,.55) 0%,rgba(10,30,70,.35) 32%,rgba(8,8,12,.2) 50%,rgba(40,10,18,.35) 68%,rgba(120,18,28,.55) 100%);
+ border-radius:20px;padding:20px;border:1px solid #3a3a44">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+  <div id="bansAzul" style="display:flex;gap:10px"></div>
+  <div style="text-align:center"><b style="font-size:19px">Draft · BO7 · Jogo 1</b><br>
+  <span style="color:#b8b4a8">Clique no herói para adicionar ao modo escolhido</span></div>
+  <div id="bansVermelho" style="display:flex;gap:10px"></div>
+ </div>
+ <div style="display:grid;grid-template-columns:280px 1fr 320px;gap:16px;margin-top:16px;align-items:start">
+  <div><h3 style="color:#4da3ff;margin-bottom:10px">EQUIPE ALIADA · BLUE SIDE</h3><div id="slotsAzul"></div></div>
+  <div>
+   <div class="filtros" id="modos"></div>
+   <div class="filtros" id="funcoes"></div>
+   <input id="busca" placeholder="Buscar herói..." oninput="grade()">
+   <div class="grade" id="grade"></div>
+  </div>
+  <div>
+   <h3 style="color:#ff5a5a;margin-bottom:10px">EQUIPE INIMIGA · RED SIDE</h3><div id="slotsVermelho"></div>
+  </div>
+ </div>
+ <div class="resumo" id="resumoDraft" style="margin-top:14px"></div>
+</section>
+<section class="aba" id="aba-mapa">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+  <h1>Quadro Macro</h1>
+  <div style="display:flex;gap:8px;align-items:center">
+   <button class="filtros-btn" onclick="relogio(-30)">−30s</button>
+   <b id="relogio" style="font-size:22px;color:#d8c690">00:00</b>
+   <button class="filtros-btn" onclick="relogio(30)">+30s</button>
+   <span style="color:#b8b4a8">Clássico</span>
+  </div>
+ </div>
+ <div style="display:grid;grid-template-columns:64px 1fr 280px;gap:14px;margin-top:14px;align-items:start">
+  <div class="resumo" style="padding:10px;display:grid;gap:8px" id="ferramentas"></div>
+  <div>
+   <div id="mapa" style="margin:0;max-width:none"><img src="mapa-jogo.svg?v=22" alt="Mapa MLBB">
+   <canvas id="desenho" width="900" height="900"></canvas></div>
+   <div class="filtros">
+    <button onclick="salvarPasso()">Salvar passo</button>
+    <button onclick="limparDesenho()">Limpar desenho</button>
+    <button onclick="limparMapa()">Limpar pontos</button>
+   </div>
+   <div class="resumo" id="passos"></div>
+  </div>
+  <div class="resumo" style="line-height:1.5">
+   <b style="color:#d8c690;letter-spacing:1px">COR DO DESENHO</b>
+   <div class="filtros" id="cores"></div>
+   <b style="color:#d8c690;letter-spacing:1px">OBJETOS</b>
+   <p>🐢 Tartaruga — nasce 2:00<br>👑 Senhor (Lord) — nasce 8:00<br>🗼 Torres azuis e vermelhas</p><br>
+   <b style="color:#4da3ff;letter-spacing:1px">ALIADOS</b>
+   <div id="aliadosMacro"></div><br>
+   <b style="color:#ff5a5a;letter-spacing:1px">INIMIGOS</b>
+   <div id="inimigosMacro"></div>
+   <p style="color:#b8b4a8;font-size:13px;margin-top:10px">Arraste um herói da aba Draft para o mapa, ou use 🦸 Colocar herói.</p>
+  </div>
+ </div>
+</section>
+<section class="aba" id="aba-salvos">
+ <h1>Informações salvas</h1><br><pre id="salvos">Carregando...</pre>
+</section>
+<section class="aba" id="aba-ajuda">
+ <h1>Ajuda</h1><br>
+ <div class="resumo">1. Abra o emulador/OBS como sempre.<br>
+ 2. Aba Captura → INICIAR CAPTURA. Pode minimizar o navegador.<br>
+ 3. Jogue o treino normalmente.<br>
+ 4. Ao terminar, PARAR E SALVAR.<br>
+ 5. No painel MLBB, importe captures/events.json.<br><br>
+ Draft com IA, macro, VOD e relatórios completos vivem no painel MLBB Análise de Treinos.</div>
+</section>
+</main>
+<div id="infoHeroi"></div>
+<script>
+const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["salvos","Salvos"],["ajuda","Ajuda"]];
+const nav=document.getElementById('nav');
+ABAS.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;b.id='nav-'+id;
+ b.onclick=()=>abrir(id);nav.appendChild(b)});
+function abrir(id){document.querySelectorAll('.aba').forEach(a=>a.classList.remove('on'));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+ document.getElementById('aba-'+id).classList.add('on');document.getElementById('nav-'+id).classList.add('on');
+ if(id==='salvos')salvos(); if(id==='captura')status();}
+const CARDS=[["DRAFT","Todos os heróis com foto, por função. Meu time, inimigo e bans salvos.","draft"],
+["MAPA","Mapa do jogo com Turtle, Lord e rotas. Pontos de atenção salvos.","mapa"],
+["CAPTURA","Eventos automáticos da tela: first blood, torres, Turtle e Lord.","captura"],
+["SALVOS","Capturas, draft e informações guardadas neste aplicativo.","salvos"],
+["AJUDA","Passo a passo de uso, sem terminal e sem complicação.","ajuda"]];
+CARDS.forEach(([t,d,dest])=>{const c=document.createElement('div');c.className='card';
+ c.innerHTML=`<h2>${t}</h2><p>${d}</p>`;c.onclick=()=>abrir(dest);
+ document.getElementById('cards').appendChild(c)});
+let herois=[],roles={},funcao='Todos',modo='aliados';
+let draft=JSON.parse(localStorage.getItem('draft')||'{"aliados":[],"inimigos":[],"bans":[]}');
+['aliados','inimigos','bans'].forEach(m=>{const b=document.createElement('button');
+ b.textContent={aliados:'Meu time',inimigos:'Inimigo',bans:'Ban'}[m];b.id='modo-'+m;
+ b.onclick=()=>{modo=m;document.querySelectorAll('#modos button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+ document.getElementById('modos').appendChild(b)});
+document.getElementById('modo-aliados').classList.add('on');
+['Todos','Tank','Fighter','Assassin','Mage','Marksman','Support'].forEach(f=>{
+ const b=document.createElement('button');b.textContent=f;if(f==='Todos')b.classList.add('on');
+ b.onclick=()=>{funcao=f;document.querySelectorAll('#funcoes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');grade()};
+ document.getElementById('funcoes').appendChild(b)});
+const info=document.getElementById('infoHeroi');
+const MPL={Freya:'99% presença · ban ou first pick',Atlas:'93% presença · engage de elite',
+Hirara:'88% presença · jungle mais contestada',Paquito:'85% presença · EXP dominante',
+Marcel:'74% presença · roam de valor',Fanny:'65% presença · respect ban',Nolan:'62% presença',
+Zhuxin:'58% presença',Barats:'67% presença',Uranus:'66% presença',Rafaela:'55% presença · 64% WR na Malásia',
+Selena:'55% presença',Belerick:'58% presença',Esmeralda:'69% presença na Malásia'};
+function mostrarInfo(n,e){const r=(roles[n]||[]).join(' / ')||'—';
+ info.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><h3>${n.toUpperCase()}</h3>
+ <p>Função: <b>${r}</b></p><p>MPL Ásia PH/ID/MY S18 [A]:<br>
+ <span class="pc">${MPL[n]||'sem dado MPL Ásia na base atual'}</span></p>`;
+ info.style.display='block';moverInfo(e)}
+function moverInfo(e){info.style.left=Math.min(e.clientX+22,innerWidth-320)+'px';
+ info.style.top=Math.max(10,Math.min(e.clientY-40,innerHeight-330))+'px'}
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function carregar(){herois=await(await fetch('heroes.json')).json();
+ roles=await(await fetch('hero-roles.json')).json();grade();resumo()}
+function grade(){const termo=document.getElementById('busca').value.toLowerCase();
+ const g=document.getElementById('grade');g.innerHTML='';
+ herois.filter(n=>n.toLowerCase().includes(termo)&&(funcao==='Todos'||(roles[n]||[]).includes(funcao)))
+ .forEach(n=>{const d=document.createElement('div');d.className='heroi';
+  d.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${n}"><div>${n}</div>`;
+  d.onmouseenter=e=>mostrarInfo(n,e);d.onmousemove=moverInfo;d.onmouseleave=()=>info.style.display='none';
+  d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
+  if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
+  if(draft.bans.includes(n))d.classList.add('banido');
+  d.onclick=()=>{const l=draft[modo];const i=l.indexOf(n);
+   if(i>=0)l.splice(i,1);else if(l.length<(modo==='bans'?10:5))l.push(n);
+   localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()};
+  g.appendChild(d)})}
+const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
+function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
+ const slot=(n,i,cor)=>`<div class="slot" style="border-left:4px solid ${cor}">
+  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:'<span style="font-size:26px">○</span>'}
+  <div><b>${n||'Herói'}</b><br><span style="color:#b8b4a8">${funcoes[i]}</span></div></div>`;
+ document.getElementById('slotsAzul').innerHTML=funcoes.map((f,i)=>slot(draft.aliados[i],i,'#4da3ff')).join('');
+ document.getElementById('slotsVermelho').innerHTML=funcoes.map((f,i)=>slot(draft.inimigos[i],i,'#ff5a5a')).join('');
+ const circulo=(n,i)=>`<span class="ban-circulo">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:i+1}</span>`;
+ document.getElementById('bansAzul').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i],i)).join('');
+ document.getElementById('bansVermelho').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i+5],i)).join('');
+ document.getElementById('sugestoes').innerHTML=META
+  .filter(([n])=>!draft.aliados.includes(n)&&!draft.inimigos.includes(n)&&!draft.bans.includes(n))
+  .map(([n,pc],i)=>`${i+1}. <b>${n}</b> <span style="color:#ffd94d">${pc} presença</span>`).join('<br>')||'Meta todo escolhido/banido.'}
+function resumo(){slots();document.getElementById('resumoDraft').innerHTML=
+ `<b>Meu time:</b> ${draft.aliados.join(', ')||'—'}<br><b>Inimigo:</b> ${draft.inimigos.join(', ')||'—'}<br><b>Bans:</b> ${draft.bans.join(', ')||'—'}`}
+let pontos=JSON.parse(localStorage.getItem('pontos')||'[]');
+const mapa=document.getElementById('mapa');
+function desenharPontos(){mapa.querySelectorAll('.ponto').forEach(p=>p.remove());
+ pontos.forEach(([x,y])=>{const p=document.createElement('div');p.className='ponto';
+  p.style.left=x+'%';p.style.top=y+'%';mapa.appendChild(p)})}
+let ferramenta='ponto',desenhando=false,ultimo=null;
+[['ponto','📍 Ponto'],['rota','➜ Desenhar rota'],['heroi','🦸 Colocar herói'],['apagar','🧽 Apagar']]
+.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;
+ if(id==='ponto')b.classList.add('on');
+ b.onclick=()=>{ferramenta=id;document.querySelectorAll('#ferramentas button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+ document.getElementById('ferramentas').appendChild(b)});
+const cv=document.getElementById('desenho'),ctx=cv.getContext('2d');
+ctx.lineWidth=7;ctx.lineCap='round';ctx.strokeStyle='#ffd94d';
+const pos=e=>{const r=cv.getBoundingClientRect();
+ return [(e.clientX-r.left)/r.width*900,(e.clientY-r.top)/r.height*900]};
+cv.onmousedown=e=>{const[x,y]=pos(e);
+ if(ferramenta==='ponto'){pontos.push([(x/9).toFixed(1),(y/9).toFixed(1)]);
+  localStorage.setItem('pontos',JSON.stringify(pontos));desenharPontos()}
+ else if(ferramenta==='heroi'){const nome=prompt('Nome do herói:');if(!nome)return;
+  const img=new Image();img.onload=()=>{ctx.save();ctx.beginPath();
+   ctx.arc(x,y,34,0,7);ctx.clip();ctx.drawImage(img,x-34,y-34,68,68);ctx.restore();
+   ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.strokeStyle='#4da3ff';ctx.lineWidth=5;ctx.stroke();
+   ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};img.src='heroes/'+slug(nome)+'.png'}
+ else{desenhando=true;ultimo=[x,y];
+  ctx.globalCompositeOperation=ferramenta==='apagar'?'destination-out':'source-over'}};
+cv.onmousemove=e=>{if(!desenhando)return;const[x,y]=pos(e);
+ ctx.beginPath();ctx.moveTo(ultimo[0],ultimo[1]);ctx.lineTo(x,y);ctx.stroke();ultimo=[x,y]};
+cv.onmouseup=cv.onmouseleave=()=>{desenhando=false;ctx.globalCompositeOperation='source-over'};
+function limparDesenho(){ctx.clearRect(0,0,900,900)}
+let passos=JSON.parse(localStorage.getItem('passos')||'[]');
+function salvarPasso(){passos.push(cv.toDataURL());localStorage.setItem('passos',JSON.stringify(passos));mostrarPassos()}
+function mostrarPassos(){document.getElementById('passos').innerHTML=
+ passos.length?passos.map((p,i)=>`Passo ${i+1} salvo ✓`).join('<br>'):'Nenhum passo salvo ainda. Desenhe e aperte Salvar passo.'}
+mapa.ondragover=e=>e.preventDefault();
+mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain');if(!nome)return;
+ const[x,y]=pos(e);const img=new Image();
+ img.onload=()=>{ctx.save();ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.clip();
+  ctx.drawImage(img,x-36,y-36,72,72);ctx.restore();ctx.beginPath();ctx.arc(x,y,36,0,7);
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};
+ img.src='heroes/'+slug(nome)+'.png'};
+let segundos=0;
+function relogio(d){segundos=Math.max(0,segundos+d);
+ document.getElementById('relogio').textContent=
+ String(Math.floor(segundos/60)).padStart(2,'0')+':'+String(segundos%60).padStart(2,'0')}
+['#ffffff','#e74c3c','#e67e22','#ffd94d','#2ecc71','#4da3ff','#b06ee8'].forEach(cor=>{
+ const b=document.createElement('button');b.style.background=cor;b.style.width='34px';b.style.height='34px';
+ b.style.borderRadius='8px';b.onclick=()=>ctx.strokeStyle=cor;
+ document.getElementById('cores').appendChild(b)});
+function listaMacro(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
+ const linha=(n,i,cor)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #3a3a44">
+  <span style="color:${cor}">${funcoes[i]}</span><span>${n||'Herói'}</span></div>`;
+ document.getElementById('aliadosMacro').innerHTML=funcoes.map((f,i)=>linha(draft.aliados[i],i,'#4da3ff')).join('');
+ document.getElementById('inimigosMacro').innerHTML=funcoes.map((f,i)=>linha(draft.inimigos[i],i,'#ff5a5a')).join('')}
+listaMacro();setInterval(listaMacro,3000);
+mostrarPassos();
+function limparMapa(){pontos=[];localStorage.setItem('pontos','[]');desenharPontos()}
+let capturando=false;
+async function captura(){const r=await fetch(capturando?'/parar':'/iniciar',{method:'POST'});
+ const d=await r.json();capturando=d.capturando;status()}
+async function status(){try{const d=await(await fetch('/status')).json();capturando=d.capturando;
+ document.getElementById('status').textContent=capturando?'● Capturando… jogue normalmente, pode minimizar.':'● Parado — abra o jogo/OBS e aperte INICIAR CAPTURA.';
+ const b=document.getElementById('btnCaptura');
+ b.textContent=capturando?'■ PARAR E SALVAR':'▶ INICIAR CAPTURA';b.classList.toggle('stop',capturando);
+ document.getElementById('eventos').innerHTML=d.eventos.length?d.eventos.join('<br>'):'Nenhum evento ainda.';
+ }catch(e){}}
+setInterval(()=>{if(document.getElementById('aba-captura').classList.contains('on'))status()},3000);
+async function salvos(){const d=await(await fetch('/salvos')).json();
+ document.getElementById('salvos').textContent=d.texto+
+ `\n\nDraft salvo: ${JSON.stringify(draft)}\nPontos no mapa: ${pontos.length}`}
+carregar();desenharPontos();abrir('inicio');
+</script></body></html>
