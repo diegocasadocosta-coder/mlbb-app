@@ -117,17 +117,19 @@ def atualizar_atalho():
 
 # --- atualização automática via GitHub do Diego ---
 VERSAO = 25
-REPO_RAW = "https://raw.githubusercontent.com/diegocasadocosta-coder/mlbb-app/main"
+REPO_RAW = "https://api.github.com/repos/diegocasadocosta-coder/mlbb-app/contents"
 
 def auto_atualizar():
     import urllib.request, json as _json
     try:
-        with urllib.request.urlopen(REPO_RAW + "/versao.json", timeout=8) as r:
+        req = urllib.request.Request(REPO_RAW + "/versao.json", headers={"Accept": "application/vnd.github.raw", "User-Agent": "MLBB-App"})
+        with urllib.request.urlopen(req, timeout=15) as r:
             nova = _json.load(r).get("versao", VERSAO)
         if nova <= VERSAO:
             return
         print(f"Versão nova v{nova} encontrada. Atualizando...")
-        with urllib.request.urlopen(REPO_RAW + "/versao.json", timeout=8) as r:
+        req = urllib.request.Request(REPO_RAW + "/versao.json", headers={"Accept": "application/vnd.github.raw", "User-Agent": "MLBB-App"})
+        with urllib.request.urlopen(req, timeout=15) as r:
             arquivos = _json.load(r).get("arquivos", [])
         for rel in arquivos:
             destino = os.path.join(BASE, rel)
