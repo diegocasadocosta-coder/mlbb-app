@@ -26,7 +26,7 @@ nav button{transition:.15s}nav button:hover{transform:translateY(-2px)}
 #mapa{transition:.2s}
 #infoHeroi{position:fixed;z-index:50;width:300px;background:rgba(8,10,16,.97);border:1px solid #c9a227;
  border-radius:14px;padding:0 0 14px;display:none;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.7)}
-#infoHeroi img{width:100%;height:170px;object-fit:cover;border-radius:14px 14px 0 0}
+#infoHeroi img{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:14px 14px 0 0}
 #infoHeroi h3{padding:10px 16px 2px;font-size:22px;letter-spacing:1px}
 #infoHeroi p{padding:2px 16px;color:#c9c5ba;line-height:1.55;font-size:14px}
 #infoHeroi .pc{color:#ffd94d;font-weight:800}
@@ -60,7 +60,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 .ban-circulo img{width:100%;height:100%;object-fit:cover}
 .heroi{background:#101a30;border:1px solid #22345e;border-radius:14px;overflow:hidden;cursor:pointer;text-align:center}
 .heroi:hover{border-color:#c9a227}
-.heroi img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.heroi img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;display:block}
 .heroi div{padding:5px 2px;font-size:12px;font-weight:700;background:transparent}
 .resumo{background:#101a30;border:1px solid #22345e;border-radius:14px;padding:16px 20px;line-height:1.7;font-size:15px}
 #mapa{position:relative;max-width:760px;margin:16px auto;cursor:crosshair}
@@ -70,13 +70,13 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 
 .ban-quadrado{width:92px;height:92px;border:1px solid #3a3a44;background:rgba(8,10,16,.85);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#5b7bb5;overflow:hidden}
-.ban-quadrado img{width:100%;height:100%;object-fit:cover;filter:grayscale(.7)}
+.ban-quadrado img{width:100%;height:100%;object-fit:cover;object-position:top;filter:grayscale(.7)}
 .pick-card{border:1px solid #3a3a44;background:rgba(8,10,16,.75);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#5b7bb5;font-weight:800;font-size:22px;overflow:hidden}
-.pick-card img{width:100%;height:240px;object-fit:cover}
+.pick-card img{width:100%;height:240px;object-fit:cover;object-position:top}
 .pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v44</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v45</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -324,7 +324,7 @@ cv.onmousedown=e=>{const[x,y]=pos(e);
   localStorage.setItem('pontos',JSON.stringify(pontos));desenharPontos()}
  else if(ferramenta==='heroi'){const nome=heroiSelecionadoMapa;if(!nome){alert('Primeiro clique num herói da lista Aliados/Inimigos à direita, depois clique no mapa.');return}
   const img=new Image();img.onload=()=>{ctx.save();ctx.beginPath();
-   ctx.arc(x,y,34,0,7);ctx.clip();ctx.drawImage(img,x-34,y-34,68,68);ctx.restore();
+   ctx.arc(x,y,34,0,7);ctx.clip();const lado=Math.min(img.naturalWidth,img.naturalHeight);ctx.drawImage(img,0,0,lado,lado,x-34,y-34,68,68);ctx.restore();
    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.strokeStyle='#4da3ff';ctx.lineWidth=5;ctx.stroke();
    ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};img.src='heroes/'+slug(nome)+'.png'}
  else{if(ferramenta==='apagar'){pontos=pontos.filter(([px,py])=>Math.hypot(px*9-x,py*9-y)>45);
@@ -343,8 +343,8 @@ function mostrarPassos(){document.getElementById('passos').innerHTML=
 mapa.ondragover=e=>e.preventDefault();
 mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain');if(!nome)return;
  const[x,y]=pos(e);const img=new Image();
- img.onload=()=>{ctx.save();ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.clip();
-  ctx.drawImage(img,x-36,y-36,72,72);ctx.restore();ctx.beginPath();ctx.arc(x,y,36,0,7);
+ img.onload=()=>{ctx.save();ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.clip();const lado=Math.min(img.naturalWidth,img.naturalHeight);
+  ctx.drawImage(img,0,0,lado,lado,x-36,y-36,72,72);ctx.restore();ctx.beginPath();ctx.arc(x,y,36,0,7);
   ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffd94d';ctx.lineWidth=7};
  img.src='heroes/'+slug(nome)+'.png'};
 let heroiSelecionadoMapa='';
@@ -434,5 +434,20 @@ function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draf
  document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
  alert(n+' selecionado. Agora clique no ponto do mapa.')}
 const _ml=localStorage.getItem('mapaLargura');if(_ml)document.getElementById('mapa').style.maxWidth=_ml+'px';
+
+let capturando=false,intervaloStatus=null;
+async function status(){try{const d=await(await fetch('/status')).json();capturando=!!d.capturando;
+ const b=document.getElementById('btnCaptura'),st=document.getElementById('status');
+ b.textContent=capturando?'⏹ PARAR E SALVAR':'▶ INICIAR CAPTURA';b.classList.toggle('stop',capturando);
+ st.textContent=capturando?'🔴 Capturando — jogue o treino normalmente. Pode minimizar esta aba.':'● Parado — abra o jogo/OBS e aperte INICIAR CAPTURA.';
+ document.getElementById('eventos').innerHTML=(d.eventos&&d.eventos.length)?d.eventos.join('<br>'):'Nenhum evento ainda.';
+ }catch(e){document.getElementById('status').textContent='● Não consegui falar com o motor do aplicativo. Feche e abra pelo ícone.'}}
+async function captura(){try{await fetch(capturando?'/parar':'/iniciar',{method:'POST'});}catch(e){}
+ await status();
+ if(capturando&&!intervaloStatus)intervaloStatus=setInterval(status,3000);
+ if(!capturando&&intervaloStatus){clearInterval(intervaloStatus);intervaloStatus=null}}
+async function salvos(){try{const d=await(await fetch('/salvos')).json();
+ document.getElementById('salvos').textContent=d.texto||'Nada salvo ainda.'}
+ catch(e){document.getElementById('salvos').textContent='Não consegui carregar as informações salvas. Feche e abra pelo ícone.'}}
 carregar();desenharPontos();mostrarPassos();abrir('inicio');
 </script></body></html>
