@@ -24,7 +24,7 @@ main{padding:24px 28px}
 nav button{transition:.15s}nav button:hover{transform:translateY(-2px)}
 .big{transition:.15s}.big:hover{transform:scale(1.03)}
 #mapa{transition:.2s}
-#infoHeroi{position:fixed;z-index:50;width:300px;background:rgba(8,10,16,.97);border:1px solid #c9a227;
+#infoHeroi{position:fixed;z-index:120;width:300px;background:rgba(8,10,16,.97);border:1px solid #c9a227;
  border-radius:14px;padding:0 0 14px;display:none;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.7)}
 #infoHeroi img{width:100%;height:170px;object-fit:cover;object-position:top;border-radius:14px 14px 0 0}
 #infoHeroi h3{padding:10px 16px 2px;font-size:22px;letter-spacing:1px}
@@ -76,7 +76,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v45</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v46</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -116,7 +116,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   <button class="filtros-btn" onclick="limparDraft()">🧹 Limpar draft</button>
   <select id="duracaoDraft" onchange="reiniciarTempo()" style="padding:9px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44">
    <option value="48" selected>48s por escolha</option><option value="30">30s</option><option value="45">45s</option>
-   <option value="60">60s</option><option value="300">5 min total</option></select>
+   <option value="60">60s</option></select>
  </div>
  <div style="display:flex;justify-content:space-between;margin-top:18px">
   <h3 style="color:#4da3ff">Picks · EQUIPE ALIADA · BLUE SIDE</h3>
@@ -246,13 +246,15 @@ function mostrarInfo(n,e){const r=(roles[n]||[]).join(' / ')||'—';
 function moverInfo(e){info.style.left=Math.min(e.clientX+22,innerWidth-320)+'px';
  info.style.top=Math.max(10,Math.min(e.clientY-40,innerHeight-330))+'px'}
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Busca sem acento, pontuacao nem espaco: "change" acha Chang'e, "xborg" acha X.Borg.
+const normalizar=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 async function carregar(){herois=await(await fetch('heroes.json')).json();
  roles=await(await fetch('hero-roles.json')).json();grade();resumo();mostrarTempo()}
-function grade(){const termo=document.getElementById('busca').value.toLowerCase();
+function grade(){const termo=normalizar(document.getElementById('busca').value);
  const g=document.getElementById('grade');g.innerHTML='';
  const classes=funcao==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[funcao];
  classes.forEach(classe=>{
-  const lista=herois.filter(n=>n.toLowerCase().includes(termo)&&(roles[n]||[]).includes(classe));
+  const lista=herois.filter(n=>normalizar(n).includes(termo)&&(roles[n]||[]).includes(classe));
   if(!lista.length)return;
   const titulo=document.createElement('h2');titulo.textContent=classe.toUpperCase();
   titulo.style.cssText='grid-column:1/-1;color:#d8c690;letter-spacing:2px;margin:14px 0 2px;font-size:16px';
@@ -276,7 +278,13 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
  info.style.display='none';proximoPasso()};
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
-function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
+const FUNCOES_DRAFT=['EXP','Jungle','Mid','Gold','Roam'];
+let funcoesDraft=JSON.parse(localStorage.getItem('funcoesDraft')||'null')||
+ {aliados:[...FUNCOES_DRAFT],inimigos:[...FUNCOES_DRAFT]};
+function definirFuncao(lado,idx){const atual=FUNCOES_DRAFT.indexOf(funcoesDraft[lado][idx]);
+ funcoesDraft[lado][idx]=FUNCOES_DRAFT[(atual+1)%FUNCOES_DRAFT.length];
+ localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));resumo()}
+function slots(){
  // Passo atual da ordem de campeonato, para acender o quadrado/cartao da vez (como na referencia).
  let vezTipo='',vezLado='',vezNumero=0;
  if(typeof SEQUENCIA!=='undefined'&&typeof passoDraft!=='undefined'&&passoDraft<SEQUENCIA.length){
@@ -286,7 +294,8 @@ function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
  const card=(n,idx,cor,lado)=>{const ativo=vezTipo==='pick'&&vezLado===lado&&vezNumero===idx+1;
   return `<div><div class="pick-card" style="border-top:4px solid ${cor};${ativo?brilho(cor):''}">
   ${n?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span>`:'P'+(idx+1)}</div>
-  <div style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#b8b4a8;background:rgba(8,10,16,.85)">○ Set role · ${funcoes[idx]}</div>
+  <div onclick="definirFuncao('${lado==='Blue'?'aliados':'inimigos'}',${idx})" title="Clique para trocar a função"
+   style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#ece9e2;background:rgba(8,10,16,.85);cursor:pointer">○ Set role · <b>${funcoesDraft[lado==='Blue'?'aliados':'inimigos'][idx]}</b> ⇄</div>
   <div style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#b8b4a8;background:rgba(8,10,16,.85)">○ ○ ○<br>○ ○ ○ <span style="float:right"><b>Alts</b><br>Add</span></div></div>`};
  document.getElementById('slotsAzul').innerHTML=[0,1,2,3,4].map(idx=>card(draft.aliados[idx],idx,'#4da3ff','Blue')).join('');
  document.getElementById('slotsVermelho').innerHTML=[4,3,2,1,0].map(idx=>card(draft.inimigos[idx],idx,'#ff5a5a','Red')).join('');
@@ -337,9 +346,20 @@ cv.onmouseup=cv.onmouseleave=()=>{desenhando=false;ctx.globalCompositeOperation=
 function limparDesenho(){ctx.clearRect(0,0,900,900)}
 function limparMapa(){pontos=[];localStorage.setItem('pontos','[]');desenharPontos();limparDesenho()}
 let passos=JSON.parse(localStorage.getItem('passos')||'[]');
-function salvarPasso(){passos.push(cv.toDataURL());localStorage.setItem('passos',JSON.stringify(passos));mostrarPassos()}
+function salvarPasso(){passos.push(cv.toDataURL());
+ try{localStorage.setItem('passos',JSON.stringify(passos))}
+ catch(e){passos.pop();alert('Sem espaço para salvar mais passos. Apague um passo antigo e tente de novo.');return}
+ mostrarPassos()}
+function carregarPasso(i){const img=new Image();
+ img.onload=()=>{limparDesenho();ctx.drawImage(img,0,0,900,900)};img.src=passos[i]}
+function apagarPasso(i){passos.splice(i,1);
+ try{localStorage.setItem('passos',JSON.stringify(passos))}catch(e){}
+ mostrarPassos()}
 function mostrarPassos(){document.getElementById('passos').innerHTML=
- passos.length?passos.map((p,i)=>`Passo ${i+1} salvo ✓`).join('<br>'):'Nenhum passo salvo ainda. Desenhe e aperte Salvar passo.'}
+ passos.length?passos.map((p,i)=>`Passo ${i+1} salvo ✓
+  <button class="filtros-btn" style="padding:4px 12px" onclick="carregarPasso(${i})">Ver no mapa</button>
+  <button class="filtros-btn" style="padding:4px 12px" onclick="apagarPasso(${i})">Apagar</button>`).join('<br>')
+ :'Nenhum passo salvo ainda. Desenhe e aperte Salvar passo.'}
 mapa.ondragover=e=>e.preventDefault();
 mapa.ondrop=e=>{e.preventDefault();const nome=e.dataTransfer.getData('text/plain');if(!nome)return;
  const[x,y]=pos(e);const img=new Image();
@@ -354,11 +374,11 @@ let classeMapa='Todos';
  if(c==='Todos')b.classList.add('on');
  b.onclick=()=>{classeMapa=c;document.querySelectorAll('#classesMapa button').forEach(x=>x.classList.remove('on'));b.classList.add('on');gradeMapa()};
  document.getElementById('classesMapa').appendChild(b)});
-function gradeMapa(){const termo=(document.getElementById('buscaMapa').value||'').toLowerCase();
+function gradeMapa(){const termo=normalizar(document.getElementById('buscaMapa').value||'');
  const g=document.getElementById('gradeMapa');g.innerHTML='';
  const classes=classeMapa==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[classeMapa];
  classes.forEach(classe=>{
-  const lista=herois.filter(n=>n.toLowerCase().includes(termo)&&(roles[n]||[]).includes(classe));
+  const lista=herois.filter(n=>normalizar(n).includes(termo)&&(roles[n]||[]).includes(classe));
   if(!lista.length)return;
   const titulo=document.createElement('h2');titulo.textContent=classe.toUpperCase();
   titulo.style.cssText='grid-column:1/-1;color:#d8c690;letter-spacing:2px;margin:14px 0 2px;font-size:16px';
@@ -396,7 +416,10 @@ function proximoPasso(tempoEsgotado){if(passoDraft>=SEQUENCIA.length)return;
  if(passoDraft>=SEQUENCIA.length){pausarTempo();alert('Draft concluído!')}}
 function abrirCaixaDraft(){if(passoDraft>=SEQUENCIA.length){alert('Draft concluído! Use Voltar escolha ou Limpar draft.');return}const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('tituloCaixaDraft').textContent=(tipo==='ban'?'Ban hero':'Pick hero')+' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM');
- document.getElementById('busca').value='';info.style.display='none';document.getElementById('caixaDraft').style.display='block';grade()}
+ document.getElementById('busca').value='';funcao='Todos';
+ document.querySelectorAll('#funcoes button').forEach((x,idx)=>x.classList.toggle('on',idx===0));
+ info.style.display='none';document.getElementById('caixaDraft').style.display='block';grade();
+ document.getElementById('busca').focus()}
 function fecharCaixaDraft(){document.getElementById('caixaDraft').style.display='none'}
 function mostrarBanner(nome){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('bannerTexto').textContent=(lado==='Blue'?'OUR SIDE ':'ENEMY SIDE ')+(tipo==='ban'?'BAN':'PICK');
@@ -404,8 +427,8 @@ function mostrarBanner(nome){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQU
  const b=document.getElementById('bannerEscolha');b.style.display='block';
  setTimeout(()=>b.style.display='none',2200)}
 function iniciarTempo(){if(tempoIntervalo||passoDraft>=SEQUENCIA.length)return;mostrarTempo();
- tempoIntervalo=setInterval(()=>{if(tempoRestante>0){tempoRestante--;mostrarTempo()}
-  else proximoPasso(true)},1000)}
+ tempoIntervalo=setInterval(()=>{if(tempoRestante>1){tempoRestante--;mostrarTempo()}
+  else{tempoRestante=0;mostrarTempo();proximoPasso(true)}},1000)}
 function pausarTempo(){clearInterval(tempoIntervalo);tempoIntervalo=null}
 function voltarEscolha(){if(passoDraft<=0)return;
  if(historicoDraft.length){draft=JSON.parse(historicoDraft.pop());salvarHistorico();
@@ -414,6 +437,9 @@ function voltarEscolha(){if(passoDraft<=0)return;
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
 function limparDraft(){historicoDraft=[];salvarHistorico();
  draft={aliados:[],inimigos:[],bans:[]};passoDraft=0;
+ funcoesDraft={aliados:[...FUNCOES_DRAFT],inimigos:[...FUNCOES_DRAFT]};
+ localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));
+ fecharCaixaDraft();document.getElementById('bannerEscolha').style.display='none';
  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();reiniciarTempo()}
 function reiniciarTempo(){pausarTempo();
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
@@ -425,10 +451,10 @@ function relogio(d){segundos=Math.max(0,segundos+d);
  const b=document.createElement('button');b.style.background=cor;b.style.width='34px';b.style.height='34px';
  b.style.borderRadius='8px';b.onclick=()=>ctx.strokeStyle=cor;
  document.getElementById('cores').appendChild(b)});
-function listaMacro(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
- const linha=(n,f,cor)=>`<div onclick="selecionarHeroiMapa('${n||''}')" style="cursor:pointer;padding:6px 4px;border-bottom:1px solid #22345e;color:${cor}">${f} — <b>${n||'vazio'}</b></div>`;
- document.getElementById('aliadosMacro').innerHTML=funcoes.map((f,idx)=>linha(draft.aliados[idx],f,'#4da3ff')).join('');
- document.getElementById('inimigosMacro').innerHTML=funcoes.map((f,idx)=>linha(draft.inimigos[idx],f,'#ff5a5a')).join('')}
+function listaMacro(){
+ const linha=(n,f,cor)=>`<div onclick="selecionarHeroiMapa('${(n||'').replace(/'/g,"\\'")}')" style="cursor:pointer;padding:6px 4px;border-bottom:1px solid #22345e;color:${cor}">${f} — <b>${n||'vazio'}</b></div>`;
+ document.getElementById('aliadosMacro').innerHTML=funcoesDraft.aliados.map((f,idx)=>linha(draft.aliados[idx],f,'#4da3ff')).join('');
+ document.getElementById('inimigosMacro').innerHTML=funcoesDraft.inimigos.map((f,idx)=>linha(draft.inimigos[idx],f,'#ff5a5a')).join('')}
 function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draft.');return}
  heroiSelecionadoMapa=n;ferramenta='heroi';
  document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
@@ -441,11 +467,11 @@ async function status(){try{const d=await(await fetch('/status')).json();captura
  b.textContent=capturando?'⏹ PARAR E SALVAR':'▶ INICIAR CAPTURA';b.classList.toggle('stop',capturando);
  st.textContent=capturando?'🔴 Capturando — jogue o treino normalmente. Pode minimizar esta aba.':'● Parado — abra o jogo/OBS e aperte INICIAR CAPTURA.';
  document.getElementById('eventos').innerHTML=(d.eventos&&d.eventos.length)?d.eventos.join('<br>'):'Nenhum evento ainda.';
+ if(capturando&&!intervaloStatus)intervaloStatus=setInterval(status,3000);
+ if(!capturando&&intervaloStatus){clearInterval(intervaloStatus);intervaloStatus=null}
  }catch(e){document.getElementById('status').textContent='● Não consegui falar com o motor do aplicativo. Feche e abra pelo ícone.'}}
 async function captura(){try{await fetch(capturando?'/parar':'/iniciar',{method:'POST'});}catch(e){}
- await status();
- if(capturando&&!intervaloStatus)intervaloStatus=setInterval(status,3000);
- if(!capturando&&intervaloStatus){clearInterval(intervaloStatus);intervaloStatus=null}}
+ await status()}
 async function salvos(){try{const d=await(await fetch('/salvos')).json();
  document.getElementById('salvos').textContent=d.texto||'Nada salvo ainda.'}
  catch(e){document.getElementById('salvos').textContent='Não consegui carregar as informações salvas. Feche e abra pelo ícone.'}}
