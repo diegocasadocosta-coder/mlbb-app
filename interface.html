@@ -87,9 +87,23 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 #painelSerie select,#painelSerie input{width:auto;padding:10px 12px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44;font-size:15px;font-weight:700}
 #statusSerie{font-size:17px;font-weight:800;color:#f4f1e8;margin-top:10px}
 #listasGlobal{color:#c9c5ba;line-height:1.6;margin-top:6px;font-size:14px}
+.selo-pool{position:absolute;top:6px;left:6px;background:#14532d;color:#bbf7d0;border:1px solid #22c55e;
+ border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;letter-spacing:1px;z-index:2}
+.selo-pool-pick{background:#14532d;color:#bbf7d0;border:1px solid #22c55e;border-radius:999px;
+ padding:3px 12px;font-size:13px;font-weight:900;letter-spacing:1px}
+.secao-salvos{background:rgba(8,10,16,.94);border:1px solid #c9a227;border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.secao-salvos h2{color:#d8c690;letter-spacing:2px;margin-bottom:10px}
+.secao-salvos select,.secao-salvos textarea,#painelScrim select,#painelScrim textarea,#painelScrim input{
+ background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10px;padding:11px 14px;font-size:15px}
+.secao-salvos textarea,#painelScrim textarea{width:100%;min-height:64px}
+.scrim-item{border:1px solid #3a3a44;border-radius:12px;padding:14px 16px;margin-top:12px;background:rgba(10,14,24,.75);line-height:1.6}
+.jogador-card{border:1px solid #3a3a44;border-radius:12px;padding:14px 16px;background:rgba(10,14,24,.75)}
+.jogador-card input{width:100%}
+.pool-heroi{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pool-heroi img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v48</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v49</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -153,6 +167,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   <button class="filtros-btn" onclick="limparDraft()">🧹 Limpar draft</button>
   <button class="filtros-btn" id="btnModoLivre" onclick="alternarModoLivre()">🆓 Modo livre: desligado</button>
   <button class="filtros-btn" id="btnPularBan" onclick="pularBan()">⏭ Pular ban</button>
+  <button class="filtros-btn" onclick="abrirSalvarScrim()">💾 Salvar como scrim</button>
   <button class="filtros-btn" onclick="exportarDraft()">📋 Exportar código</button>
   <button class="filtros-btn" onclick="abrirImportarDraft()">📥 Importar código</button>
   <select id="duracaoDraft" onchange="reiniciarTempo()" style="padding:9px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44">
@@ -161,8 +176,8 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  </div>
  <div id="painelCodigoDraft" style="display:none;max-width:820px;margin:12px auto 0;background:rgba(8,10,16,.94);border:1px solid #c9a227;border-radius:14px;padding:14px">
   <b style="color:#d8c690">Código do draft</b>
-  <p style="color:#c9c5ba;margin:6px 0 10px">Exportar gera o código para compartilhar. Para importar, cole um código MLBB48 (código antigo MLBB47 também funciona) e aperte Importar este código.</p>
-  <textarea id="textoCodigoDraft" placeholder="Cole aqui o código do draft (MLBB48:...)"></textarea>
+  <p style="color:#c9c5ba;margin:6px 0 10px">Exportar gera o código para compartilhar. Para importar, cole um código MLBB49 (códigos antigos MLBB48 e MLBB47 também funcionam) e aperte Importar este código.</p>
+  <textarea id="textoCodigoDraft" placeholder="Cole aqui o código do draft (MLBB49:...)"></textarea>
   <div id="mensagemCodigoDraft" style="margin-top:8px;font-weight:700"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
    <button class="filtros-btn" onclick="copiarCodigoDraft()">📋 Copiar código</button>
@@ -237,8 +252,62 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  </div>
 </section>
 <section class="aba" id="aba-salvos">
- <h1>Informações salvas</h1><br><pre id="salvos">Carregando...</pre>
+ <h1>Informações salvas</h1>
+ <p style="color:#b8b4a8;margin:8px 0 18px">Scrims, pool dos jogadores e backup ficam salvos neste PC (neste navegador) e funcionam offline. Use o backup para guardar uma cópia fora daqui.</p>
+ <div class="secao-salvos">
+  <h2>⚔ SCRIMS</h2>
+  <div id="resumoScrims" style="line-height:1.7"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+   <input id="filtroScrim" placeholder="Buscar por adversário..." oninput="renderScrims()">
+   <button class="filtros-btn" onclick="abrirSalvarScrim()">💾 Salvar draft atual como scrim</button>
+  </div>
+  <div id="listaScrims"></div>
+ </div>
+ <div class="secao-salvos">
+  <h2>⭐ POOL DOS JOGADORES</h2>
+  <p style="color:#b8b4a8;line-height:1.6">Nome, lane e heróis de conforto (1 a 5) de cada jogador. No Draft, pick do pool ganha o selo <b>POOL ★</b>. É só informação para você decidir, sem sugestão automática.</p>
+  <div id="poolJogadores" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px"></div>
+  <datalist id="listaHeroisPool"></datalist>
+ </div>
+ <div class="secao-salvos">
+  <h2>🗄 BACKUP</h2>
+  <p style="color:#b8b4a8;line-height:1.6">Exportar baixa um arquivo JSON com scrims, pool, draft, série e itens salvos. Importar mostra o conteúdo antes e você escolhe mesclar ou substituir. Tudo funciona offline, neste PC.</p>
+  <p id="ultimoBackup" style="margin-top:10px;font-weight:700"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+   <button class="filtros-btn" onclick="exportarBackup()">⬇ Exportar backup (JSON)</button>
+   <button class="filtros-btn" onclick="document.getElementById('arquivoBackup').click()">⬆ Importar backup (JSON)</button>
+   <input type="file" id="arquivoBackup" accept=".json,application/json" style="display:none" onchange="lerArquivoBackup(this)">
+  </div>
+  <div id="mensagemBackup" style="margin-top:10px;font-weight:700"></div>
+  <div id="resumoImportacao" style="display:none;margin-top:14px;border:1px solid #c9a227;border-radius:12px;padding:14px 16px;line-height:1.7"></div>
+ </div>
+ <div class="secao-salvos">
+  <h2>📸 CAPTURAS E MOTOR DO APLICATIVO</h2>
+  <pre id="salvos">Carregando...</pre>
+ </div>
 </section>
+<div id="painelScrim" style="display:none;position:fixed;inset:30px 18%;background:rgba(8,10,16,.98);border:1px solid #c9a227;border-radius:18px;z-index:100;padding:22px;overflow:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h2 id="tituloPainelScrim" style="color:#d8c690;letter-spacing:1px">Salvar draft como scrim</h2>
+  <button class="filtros-btn" onclick="fecharPainelScrim()">Fechar ✕</button></div>
+ <p style="color:#c9c5ba;margin:10px 0;line-height:1.6">O draft atual (bans, picks, roles, lados e série, se houver) fica guardado junto. Esses registros são a base do scout e do treino futuro da IA.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <label>Adversário *<br><input id="scrimAdversario" style="width:100%" maxlength="60" placeholder="Nome do time adversário"></label>
+  <label>Data<br><input id="scrimData" type="date" style="width:100%"></label>
+  <label>Resultado<br><select id="scrimResultado" style="width:100%">
+   <option value="sem">Sem resultado</option><option value="vitoria">Vitória</option>
+   <option value="derrota">Derrota</option></select></label>
+  <label>Link do vídeo do treino (opcional)<br><input id="scrimVideo" style="width:100%" placeholder="https://..."></label>
+ </div>
+ <label style="display:block;margin-top:12px">Notas<br><textarea id="scrimNotas" placeholder="Notas gerais do treino"></textarea></label>
+ <label style="display:block;margin-top:12px">O que funcionou<br><textarea id="scrimFuncionou" placeholder="O que deu certo neste draft/jogo"></textarea></label>
+ <label style="display:block;margin-top:12px">O que custou o jogo<br><textarea id="scrimCustou" placeholder="O que pesou contra a gente"></textarea></label>
+ <div id="mensagemScrim" style="margin-top:10px;font-weight:700"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+  <button class="big" style="font-size:16px;padding:14px 28px" onclick="confirmarSalvarScrim()">💾 Salvar scrim</button>
+  <button class="filtros-btn" onclick="fecharPainelScrim()">Cancelar</button>
+ </div>
+</div>
 <section class="aba" id="aba-ajuda">
  <h1>Ajuda</h1><br>
  <div class="resumo">1. Abra o emulador/OBS como sempre.<br>
@@ -491,6 +560,10 @@ function grade(){const termo=normalizar(document.getElementById('busca').value);
    if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
    if(draft.bans.includes(n))d.classList.add('banido');
    const _ctx=contextoEscolha();
+   const _pool=_ctx?seloPoolNaEscolha(n,_ctx):null;
+   if(_pool){const sp=document.createElement('span');sp.className='selo-pool';
+    sp.textContent='POOL ★';sp.title=n+' está no pool de '+_pool.nome+' (conforto '+_pool.conforto+')';
+    d.appendChild(sp)}
    if(_ctx&&bloqueioGlobal(n,_ctx.tipo,_ctx.lado)){d.classList.add('global-bloqueado');
     d.title='Global Ban: '+n+' já foi usado nesta série';
     const selo=document.createElement('span');selo.className='selo-global';selo.textContent='Global';
@@ -512,7 +585,9 @@ function slots(){
   vezNumero=SEQUENCIA.slice(0,passoDraft+1).filter(([t,l])=>t===vezTipo&&l===vezLado).length}
  const brilho=cor=>`border:2px solid ${cor};box-shadow:0 0 18px ${cor},inset 0 0 12px ${cor};position:relative;z-index:1`;
  const card=(n,idx,cor,lado)=>{const ativo=vezTipo==='pick'&&vezLado===lado&&vezNumero===idx+1;
+  const _pp=n&&n!==SEM_ESCOLHA?seloPoolDoPick(n,lado,idx):null;
   const conteudo=n&&n!==SEM_ESCOLHA?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span>`
+   +(_pp?`<span class="selo-pool-pick" title="${n} está no pool de ${_pp.nome}">POOL ★ ${_pp.nome}</span>`:'')
    :(n===SEM_ESCOLHA?'<span style="font-size:34px">∅</span><span>Sem pick</span>':'P'+(idx+1));
   return `<div><div class="pick-card${modoLivre?' clicavel-livre':''}" onclick="clicarSlot('pick','${lado}',${idx})"
    title="${modoLivre?'Clique para escolher ou trocar o herói deste slot':''}"
@@ -727,11 +802,11 @@ function pularBan(){
  registrarHistorico();definirSlot(tipo,lado,idx,SEM_ESCOLHA);salvarDraft();
  fecharCaixaDraft();resetarBuscaDraft();resumo();grade();
  passoDraft++;tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
-// --- Exportar/importar draft + serie por codigo (MLBB48:..., aceita MLBB47:...) ---
+// --- Exportar/importar draft + serie por codigo (MLBB49:..., aceita MLBB48 e MLBB47) ---
 function codigoDoDraft(d,f,s){
  const cinco=lista=>[0,1,2,3,4].map(i=>(lista||[])[i]||'');
  const estado=s||serie;
- const dados={v:48,aliados:cinco(d.aliados),inimigos:cinco(d.inimigos),
+ const dados={v:49,aliados:cinco(d.aliados),inimigos:cinco(d.inimigos),
   bansBlue:BAN_ORDEM.Blue.map(i=>(d.bans||[])[i]||''),
   bansRed:BAN_ORDEM.Red.map(i=>(d.bans||[])[i]||''),
   funcoes:{aliados:[0,1,2,3,4].map(i=>(f.aliados||[])[i]||FUNCOES_DRAFT[i]),
@@ -739,7 +814,7 @@ function codigoDoDraft(d,f,s){
   serie:JSON.parse(JSON.stringify(estado))};
  const bytes=new TextEncoder().encode(JSON.stringify(dados));let bin='';
  bytes.forEach(b=>bin+=String.fromCharCode(b));
- return 'MLBB48:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ return 'MLBB49:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function _erroCodigo(msg){throw new Error(msg+' O draft atual não foi alterado.')}
 function _validarListaUsados(lista,listaHerois){
  if(!Array.isArray(lista)||lista.some(v=>typeof v!=='string'||!listaHerois.includes(v))
@@ -797,10 +872,11 @@ function _validarSerieCodigo(s,listaHerois){
   campeao:s.fase==='encerrada'?s.campeao:''}}
 function analisarCodigoDraft(codigo,listaHerois){
  const texto=(codigo||'').replace(/\s+/g,'');
- const prefixo=texto.startsWith('MLBB48:')?'MLBB48:'
-  :(texto.startsWith('MLBB47:')?'MLBB47:':null);
+ const prefixo=texto.startsWith('MLBB49:')?'MLBB49:'
+  :(texto.startsWith('MLBB48:')?'MLBB48:'
+  :(texto.startsWith('MLBB47:')?'MLBB47:':null));
  if(!prefixo)
-  throw new Error('Esse código não parece ser um draft da v48. Confira se copiou o código inteiro, começando com MLBB48:');
+  throw new Error('Esse código não parece ser um draft da v49. Confira se copiou o código inteiro, começando com MLBB49:');
  let dados;
  try{let b64=texto.slice(prefixo.length).replace(/-/g,'+').replace(/_/g,'/');
   while(b64.length%4)b64+='=';
@@ -948,8 +1024,349 @@ async function status(){try{const d=await(await fetch('/status')).json();captura
  }catch(e){document.getElementById('status').textContent='● Não consegui falar com o motor do aplicativo. Feche e abra pelo ícone.'}}
 async function captura(){try{await fetch(capturando?'/parar':'/iniciar',{method:'POST'});}catch(e){}
  await status()}
-async function salvos(){try{const d=await(await fetch('/salvos')).json();
+async function salvos(){renderScrims();renderPool();atualizarUltimoBackup();
+ try{const d=await(await fetch('/salvos')).json();
  document.getElementById('salvos').textContent=d.texto||'Nada salvo ainda.'}
  catch(e){document.getElementById('salvos').textContent='Não consegui carregar as informações salvas. Feche e abra pelo ícone.'}}
-carregar();desenharPontos();mostrarPassos();abrir('inicio');
+
+// --- v49: scrims, pool dos jogadores e backup (coleta para scout/IA futura, sem sugestao IA) ---
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+ .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function novoId(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+let scrims=[];
+try{const _sc=JSON.parse(localStorage.getItem('scrimsDraft')||'[]');
+ if(Array.isArray(_sc))scrims=_sc.filter(x=>x&&typeof x==='object'&&x.adversario&&x.draft)}catch(e){}
+function salvarScrims(){localStorage.setItem('scrimsDraft',JSON.stringify(scrims))}
+function poolPadrao(){return FUNCOES_DRAFT.map((lane,i)=>({nome:'Jogador '+(i+1),lane:lane,herois:[]}))}
+let poolJogadores=poolPadrao();
+try{const _pj=JSON.parse(localStorage.getItem('poolJogadores')||'null');
+ if(Array.isArray(_pj)&&_pj.length)poolJogadores=normalizarPool(_pj)}catch(e){}
+function normalizarPool(lista){const base=poolPadrao();
+ return base.map((padrao,i)=>{const j=lista[i]||{};
+  return{nome:(typeof j.nome==='string'&&j.nome.trim())?j.nome.trim().slice(0,40):padrao.nome,
+   lane:FUNCOES_DRAFT.includes(j.lane)?j.lane:padrao.lane,
+   herois:Array.isArray(j.herois)?j.herois.filter(h=>h&&typeof h.nome==='string')
+    .map(h=>({nome:h.nome,conforto:Math.min(5,Math.max(1,parseInt(h.conforto)||3))}))
+    .filter((h,idx,arr)=>arr.findIndex(x=>x.nome===h.nome)===idx):[]}})}
+function salvarPool(){localStorage.setItem('poolJogadores',JSON.stringify(poolJogadores))}
+function ladoNossoAtual(){return serieAtiva()?serie.ladoNosso:'Blue'}
+function jogadorDoPool(heroi,lane){
+ for(const j of poolJogadores){if(j.lane!==lane)continue;
+  const h=j.herois.find(x=>x.nome===heroi);
+  if(h)return{nome:j.nome,lane:j.lane,conforto:h.conforto}}
+ return null}
+function seloPoolDoPick(heroi,lado,idx){
+ if(lado!==ladoNossoAtual())return null;
+ const lane=funcoesDraft[lado==='Blue'?'aliados':'inimigos'][idx];
+ return jogadorDoPool(heroi,lane)}
+function seloPoolNaEscolha(heroi,ctx){
+ if(!ctx||ctx.tipo!=='pick'||ctx.lado!==ladoNossoAtual())return null;
+ let idx;
+ if(modoLivre&&slotLivre)idx=slotLivre.idx;
+ else idx=SEQUENCIA.slice(0,passoDraft).filter(([t,l])=>t==='pick'&&l===ctx.lado).length;
+ const lane=funcoesDraft[ctx.lado==='Blue'?'aliados':'inimigos'][idx];
+ return jogadorDoPool(heroi,lane)}
+function snapshotDraftScrim(){
+ return{draft:JSON.parse(JSON.stringify(draft)),
+  funcoes:JSON.parse(JSON.stringify(funcoesDraft)),
+  serie:serieAtiva()?JSON.parse(JSON.stringify(serie)):null,
+  ladoNosso:ladoNossoAtual(),
+  nomeNosso:serie.nomeNosso,nomeAdv:serie.nomeAdv}}
+let scrimEditandoId=null;
+function hojeISO(){const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function abrirSalvarScrim(){scrimEditandoId=null;
+ document.getElementById('tituloPainelScrim').textContent='Salvar draft como scrim';
+ document.getElementById('scrimAdversario').value=serieAtiva()&&serie.nomeAdv!=='Adversário'?serie.nomeAdv:'';
+ document.getElementById('scrimData').value=hojeISO();
+ document.getElementById('scrimResultado').value='sem';
+ document.getElementById('scrimVideo').value='';
+ document.getElementById('scrimNotas').value='';
+ document.getElementById('scrimFuncionou').value='';
+ document.getElementById('scrimCustou').value='';
+ document.getElementById('mensagemScrim').textContent='';
+ document.getElementById('painelScrim').style.display='block';
+ document.getElementById('scrimAdversario').focus()}
+function fecharPainelScrim(){document.getElementById('painelScrim').style.display='none';scrimEditandoId=null}
+function confirmarSalvarScrim(){
+ const adversario=document.getElementById('scrimAdversario').value.trim().slice(0,60);
+ const msg=document.getElementById('mensagemScrim');
+ if(!adversario){msg.textContent='Preencha o nome do adversário para salvar a scrim.';
+  msg.style.color='#ff8a8a';return}
+ const campos={adversario:adversario,
+  data:document.getElementById('scrimData').value||hojeISO(),
+  resultado:document.getElementById('scrimResultado').value,
+  video:document.getElementById('scrimVideo').value.trim().slice(0,500),
+  notas:document.getElementById('scrimNotas').value.trim(),
+  funcionou:document.getElementById('scrimFuncionou').value.trim(),
+  custou:document.getElementById('scrimCustou').value.trim()};
+ if(scrimEditandoId){const sc=scrims.find(x=>x.id===scrimEditandoId);
+  if(sc)Object.assign(sc,campos)}
+ else scrims.unshift(Object.assign({id:novoId(),criadoEm:new Date().toISOString()},
+  campos,snapshotDraftScrim()));
+ salvarScrims();fecharPainelScrim();renderScrims();
+ alert('Scrim contra '+adversario+' salva ✓ Veja na aba Salvos.')}
+function picksDoAdversario(sc){
+ const lista=sc.ladoNosso==='Red'?sc.draft.aliados:sc.draft.inimigos;
+ return(lista||[]).filter(v=>v&&v!==SEM_ESCOLHA)}
+function bansDoAdversario(sc){
+ const ordem=sc.ladoNosso==='Red'?BAN_ORDEM.Blue:BAN_ORDEM.Red;
+ return ordem.map(i=>(sc.draft.bans||[])[i]).filter(v=>v&&v!==SEM_ESCOLHA)}
+function contagemRepetidos(itens){const mapa={};
+ itens.forEach(n=>mapa[n]=(mapa[n]||0)+1);
+ return Object.entries(mapa).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+function resumoScrimsTexto(){
+ if(!scrims.length)return 'Nenhuma scrim salva ainda. Monte um draft e aperte “Salvar como scrim”.';
+ const v=scrims.filter(x=>x.resultado==='vitoria').length;
+ const d=scrims.filter(x=>x.resultado==='derrota').length;
+ const sem=scrims.length-v-d;
+ let txt='<b>'+scrims.length+'</b> scrim(s) salva(s) · <b>'+v+'</b> vitória(s) · <b>'+d+'</b> derrota(s)'
+  +(sem?' · '+sem+' sem resultado':'')+'.';
+ const porAdv={};
+ scrims.forEach(sc=>{const chave=sc.adversario.trim().toLowerCase();
+  if(!porAdv[chave])porAdv[chave]={nome:sc.adversario,picks:[],bans:[],jogos:0};
+  porAdv[chave].jogos++;
+  porAdv[chave].picks.push(...picksDoAdversario(sc));
+  porAdv[chave].bans.push(...bansDoAdversario(sc))});
+ Object.values(porAdv).sort((a,b)=>b.jogos-a.jogos).forEach(adv=>{
+  const topP=contagemRepetidos(adv.picks).slice(0,5);
+  const topB=contagemRepetidos(adv.bans).slice(0,5);
+  txt+='<br>Contra <b>'+esc(adv.nome)+'</b> ('+adv.jogos+' jogo(s))'
+   +' · picks mais repetidos: '+(topP.length?topP.map(([n,c])=>esc(n)+' ('+c+'x)').join(', '):'—')
+   +' · bans mais repetidos: '+(topB.length?topB.map(([n,c])=>esc(n)+' ('+c+'x)').join(', '):'—')});
+ return txt}
+function rotuloResultado(r){return r==='vitoria'?'🏆 Vitória':(r==='derrota'?'Derrota':'Sem resultado')}
+function renderScrims(){
+ const resumoEl=document.getElementById('resumoScrims');
+ if(resumoEl)resumoEl.innerHTML=resumoScrimsTexto();
+ const lista=document.getElementById('listaScrims');if(!lista)return;
+ const filtro=normalizar((document.getElementById('filtroScrim')||{}).value||'');
+ const visiveis=scrims.filter(sc=>!filtro||normalizar(sc.adversario).includes(filtro));
+ if(!visiveis.length){lista.innerHTML='<p style="color:#b8b4a8;margin-top:12px">'
+  +(scrims.length?'Nenhuma scrim desse adversário.':'Nenhuma scrim salva ainda.')+'</p>';return}
+ lista.innerHTML=visiveis.map(sc=>{
+  const nosso=sc.ladoNosso==='Red'?sc.draft.inimigos:sc.draft.aliados;
+  const deles=sc.ladoNosso==='Red'?sc.draft.aliados:sc.draft.inimigos;
+  const serieTxt=sc.serie?' · MD'+sc.serie.formato+' Jogo '+sc.serie.jogo
+   +' · placar '+sc.serie.placarNosso+' x '+sc.serie.placarAdv:'';
+  return '<div class="scrim-item"><b>'+esc(sc.adversario)+'</b> · '+esc(sc.data||'')
+   +' · '+rotuloResultado(sc.resultado)+serieTxt
+   +'<br><span style="color:#4da3ff">Nosso draft:</span> '+esc(formatarLista(nosso,'(sem pick)'))
+   +'<br><span style="color:#ff5a5a">Draft deles:</span> '+esc(formatarLista(deles,'(sem pick)'))
+   +'<br>Bans: '+esc(formatarLista(sc.draft.bans,'(sem ban)'))
+   +(sc.video?'<br>🎬 <a href="'+esc(sc.video)+'" target="_blank" rel="noopener" style="color:#d8c690">Vídeo do treino</a>':'')
+   +(sc.notas?'<br>📝 '+esc(sc.notas):'')
+   +(sc.funcionou?'<br>✅ Funcionou: '+esc(sc.funcionou):'')
+   +(sc.custou?'<br>⚠ Custou: '+esc(sc.custou):'')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+   +'<button class="filtros-btn" onclick="carregarScrimNoDraft(\''+sc.id+'\')">↩ Carregar no Draft</button>'
+   +'<button class="filtros-btn" onclick="editarScrim(\''+sc.id+'\')">✏ Editar</button>'
+   +'<button class="filtros-btn" onclick="duplicarScrim(\''+sc.id+'\')">⧉ Duplicar</button>'
+   +'<button class="filtros-btn" onclick="excluirScrim(\''+sc.id+'\')">🗑 Excluir</button>'
+   +'</div></div>'}).join('')}
+function carregarScrimNoDraft(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
+ if(draftTemAlgo()&&!confirm('Carregar a scrim contra '+sc.adversario+' no Draft? O draft em tela será substituído.'))return;
+ draft=JSON.parse(JSON.stringify(sc.draft));
+ funcoesDraft=JSON.parse(JSON.stringify(sc.funcoes||{aliados:[...FUNCOES_DRAFT],inimigos:[...FUNCOES_DRAFT]}));
+ serie=sc.serie?JSON.parse(JSON.stringify(sc.serie))
+  :Object.assign(seriePadrao(),{nomeNosso:sc.nomeNosso||'Nosso time',nomeAdv:sc.adversario});
+ const sel=document.getElementById('formatoSerie');if(sel)delete sel.dataset.escolhendo;
+ historicoDraft=[];salvarHistorico();slotLivre=null;
+ salvarSerie();salvarDraft();
+ localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));
+ passoDraft=passoCoerente();pausarTempo();
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value)||48;
+ fecharCaixaDraft();resetarBuscaDraft();resumo();grade();mostrarTempo();abrir('draft')}
+function editarScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
+ scrimEditandoId=id;
+ document.getElementById('tituloPainelScrim').textContent='Editar scrim · '+sc.adversario;
+ document.getElementById('scrimAdversario').value=sc.adversario;
+ document.getElementById('scrimData').value=sc.data||hojeISO();
+ document.getElementById('scrimResultado').value=sc.resultado||'sem';
+ document.getElementById('scrimVideo').value=sc.video||'';
+ document.getElementById('scrimNotas').value=sc.notas||'';
+ document.getElementById('scrimFuncionou').value=sc.funcionou||'';
+ document.getElementById('scrimCustou').value=sc.custou||'';
+ document.getElementById('mensagemScrim').textContent='Editando os dados da scrim. O draft guardado não muda.';
+ document.getElementById('mensagemScrim').style.color='#d8c690';
+ document.getElementById('painelScrim').style.display='block'}
+function duplicarScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
+ const copia=JSON.parse(JSON.stringify(sc));copia.id=novoId();
+ copia.criadoEm=new Date().toISOString();scrims.unshift(copia);
+ salvarScrims();renderScrims()}
+function excluirScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
+ if(!confirm('Excluir a scrim contra '+sc.adversario+' de '+(sc.data||'')+'? Não dá para desfazer.'))return;
+ scrims=scrims.filter(x=>x.id!==id);salvarScrims();renderScrims()}
+function renderPool(){
+ const dl=document.getElementById('listaHeroisPool');
+ if(dl)dl.innerHTML=herois.map(n=>'<option value="'+esc(n)+'">').join('');
+ const area=document.getElementById('poolJogadores');if(!area)return;
+ area.innerHTML=poolJogadores.map((j,i)=>
+  '<div class="jogador-card">'
+  +'<label>Jogador '+(i+1)+'<br><input value="'+esc(j.nome)+'" maxlength="40" onchange="renomearJogador('+i+',this.value)"></label>'
+  +'<label style="display:block;margin-top:10px">Lane<br><select style="width:100%" onchange="trocarLaneJogador('+i+',this.value)">'
+  +FUNCOES_DRAFT.map(l=>'<option value="'+l+'"'+(l===j.lane?' selected':'')+'>'+l+'</option>').join('')
+  +'</select></label>'
+  +(j.herois.length?j.herois.map((h,hi)=>
+    '<div class="pool-heroi"><img src="heroes/'+slug(h.nome)+'.png" alt="'+esc(h.nome)+'"><b>'+esc(h.nome)+'</b>'
+    +'<select title="Conforto de 1 a 5" onchange="ajustarConforto('+i+','+hi+',this.value)">'
+    +[1,2,3,4,5].map(c=>'<option value="'+c+'"'+(c===h.conforto?' selected':'')+'>'+'★'.repeat(c)+'</option>').join('')
+    +'</select><button class="filtros-btn" style="padding:5px 12px" onclick="removerHeroiPool('+i+','+hi+')">Remover</button></div>').join('')
+   :'<p style="color:#b8b4a8;margin-top:10px">Nenhum herói no pool ainda.</p>')
+  +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+  +'<input id="novoHeroiPool'+i+'" list="listaHeroisPool" placeholder="Buscar herói..." style="flex:1;min-width:130px">'
+  +'<select id="confortoPool'+i+'" title="Conforto de 1 a 5">'
+  +[1,2,3,4,5].map(c=>'<option value="'+c+'"'+(c===3?' selected':'')+'>'+'★'.repeat(c)+'</option>').join('')
+  +'</select><button class="filtros-btn" onclick="adicionarHeroiPool('+i+')">➕ Adicionar</button></div>'
+  +'</div>').join('')}
+function renomearJogador(i,valor){poolJogadores[i].nome=(valor||'').trim().slice(0,40)||('Jogador '+(i+1));
+ salvarPool();renderPool();resumo();grade()}
+function trocarLaneJogador(i,lane){if(!FUNCOES_DRAFT.includes(lane))return;
+ poolJogadores[i].lane=lane;salvarPool();renderPool();resumo();grade()}
+function adicionarHeroiPool(i){
+ const campo=document.getElementById('novoHeroiPool'+i);
+ const termo=normalizar(campo?campo.value:'');
+ const heroi=herois.find(n=>normalizar(n)===termo);
+ if(!heroi){alert('Escolha um herói da lista para adicionar ao pool.');return}
+ if(poolJogadores[i].herois.some(h=>h.nome===heroi)){
+  alert(heroi+' já está no pool de '+poolJogadores[i].nome+'.');return}
+ const conforto=parseInt((document.getElementById('confortoPool'+i)||{}).value)||3;
+ poolJogadores[i].herois.push({nome:heroi,conforto:Math.min(5,Math.max(1,conforto))});
+ salvarPool();renderPool();resumo();grade()}
+function removerHeroiPool(i,hi){poolJogadores[i].herois.splice(hi,1);
+ salvarPool();renderPool();resumo();grade()}
+function ajustarConforto(i,hi,valor){
+ poolJogadores[i].herois[hi].conforto=Math.min(5,Math.max(1,parseInt(valor)||3));
+ salvarPool();renderPool();resumo();grade()}
+function montarBackup(){
+ return{formato:'MLBB-BACKUP',versaoFormato:1,appVersao:49,exportadoEm:new Date().toISOString(),
+  dados:{scrims:JSON.parse(JSON.stringify(scrims)),
+   poolJogadores:JSON.parse(JSON.stringify(poolJogadores)),
+   draft:JSON.parse(JSON.stringify(draft)),
+   funcoesDraft:JSON.parse(JSON.stringify(funcoesDraft)),
+   serie:JSON.parse(JSON.stringify(serie)),
+   passoDraft:passoDraft,modoLivre:modoLivre,
+   salvosExistentes:{pontos:JSON.parse(JSON.stringify(pontos)),
+    passos:JSON.parse(JSON.stringify(passos)),
+    mapaLargura:localStorage.getItem('mapaLargura')||''}}}}
+function mensagemBackup(texto,erro){const m=document.getElementById('mensagemBackup');
+ if(m){m.textContent=texto;m.style.color=erro?'#ff8a8a':'#2ecc71'}}
+function atualizarUltimoBackup(){const el=document.getElementById('ultimoBackup');if(!el)return;
+ const quando=localStorage.getItem('ultimoBackupEm');
+ el.textContent=quando?'Último backup exportado: '+new Date(quando).toLocaleString('pt-BR')
+  :'Nenhum backup exportado ainda neste PC.'}
+function exportarBackup(){
+ const backup=montarBackup();
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='mlbb-backup-'+hojeISO()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+ localStorage.setItem('ultimoBackupEm',backup.exportadoEm);atualizarUltimoBackup();
+ mensagemBackup('Backup exportado ✓ Guarde o arquivo JSON num lugar seguro.',false)}
+let backupPendente=null;
+function _validarDraftBackup(d){
+ if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('formato');
+ for(const k of['aliados','inimigos','bans']){
+  if(!Array.isArray(d[k])||d[k].some(v=>typeof v!=='string'
+   ||(v!==''&&v!==SEM_ESCOLHA&&!herois.includes(v))))throw new Error('formato')}}
+function analisarBackup(texto){
+ let dados;
+ try{dados=JSON.parse(texto)}catch(e){
+  throw new Error('Esse arquivo não é um backup válido do aplicativo. Nada foi alterado.')}
+ if(!dados||dados.formato!=='MLBB-BACKUP'||dados.versaoFormato!==1
+  ||!dados.dados||typeof dados.dados!=='object')
+  throw new Error('Esse arquivo não é um backup do aplicativo MLBB. Nada foi alterado.');
+ const d=dados.dados;
+ if(!Array.isArray(d.scrims)||!Array.isArray(d.poolJogadores))
+  throw new Error('Esse backup está incompleto ou danificado. Nada foi alterado.');
+ for(const sc of d.scrims){
+  if(!sc||typeof sc.adversario!=='string'||!sc.adversario.trim())throw new Error('formato');
+  _validarDraftBackup(sc.draft)}
+ _validarDraftBackup(d.draft);
+ if(d.funcoesDraft&&(!Array.isArray(d.funcoesDraft.aliados)||!Array.isArray(d.funcoesDraft.inimigos)
+  ||[...d.funcoesDraft.aliados,...d.funcoesDraft.inimigos].some(v=>!FUNCOES_DRAFT.includes(v))))
+  throw new Error('formato');
+ const serieBackup=d.serie?_validarSerieCodigo(d.serie,herois):null;
+ const poolBackup=normalizarPool(d.poolJogadores);
+ poolBackup.forEach(j=>j.herois.forEach(h=>{
+  if(!herois.includes(h.nome))throw new Error('formato')}));
+ return{exportadoEm:dados.exportadoEm||'',scrims:d.scrims,poolJogadores:poolBackup,
+  draft:d.draft,funcoesDraft:d.funcoesDraft||null,serie:serieBackup,
+  passoDraft:Number.isInteger(d.passoDraft)?Math.min(20,Math.max(0,d.passoDraft)):0,
+  modoLivre:!!d.modoLivre,
+  salvosExistentes:(d.salvosExistentes&&typeof d.salvosExistentes==='object')?d.salvosExistentes:{}}}
+function lerArquivoBackup(input){
+ const arquivo=input.files&&input.files[0];input.value='';
+ if(!arquivo)return;
+ const leitor=new FileReader();
+ leitor.onload=()=>{try{backupPendente=analisarBackup(String(leitor.result||''));
+   mostrarResumoImportacao()}
+  catch(e){backupPendente=null;
+   document.getElementById('resumoImportacao').style.display='none';
+   mensagemBackup(e.message==='formato'
+    ?'Esse backup está incompleto ou danificado. Nada foi alterado.':e.message,true)}};
+ leitor.onerror=()=>mensagemBackup('Não consegui ler esse arquivo. Nada foi alterado.',true);
+ leitor.readAsText(arquivo)}
+function mostrarResumoImportacao(){if(!backupPendente)return;
+ const b=backupPendente,area=document.getElementById('resumoImportacao');
+ const totalPool=b.poolJogadores.reduce((t,j)=>t+j.herois.length,0);
+ area.innerHTML='<b>Conteúdo do backup</b>'
+  +(b.exportadoEm?' · exportado em '+esc(new Date(b.exportadoEm).toLocaleString('pt-BR')):'')
+  +'<br>'+b.scrims.length+' scrim(s) · '+b.poolJogadores.length+' jogador(es) com '
+  +totalPool+' herói(s) no pool · draft '
+  +(b.serie&&b.serie.formato?'com série MD'+b.serie.formato+' (placar '
+    +b.serie.placarNosso+' x '+b.serie.placarAdv+')':'sem série')
+  +'<br><b>Mesclar:</b> adiciona as scrims novas e os heróis de pool que faltam, mantendo o draft e a série atuais.'
+  +'<br><b>Substituir tudo:</b> troca scrims, pool, draft, série e itens salvos pelos do backup.'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'
+  +'<button class="filtros-btn" onclick="importarBackup(\'mesclar\')">Mesclar com os dados atuais</button>'
+  +'<button class="filtros-btn" onclick="importarBackup(\'substituir\')">Substituir tudo</button>'
+  +'<button class="filtros-btn" onclick="cancelarImportacao()">Cancelar</button></div>';
+ area.style.display='block';mensagemBackup('Confira o conteúdo e escolha como importar.',false)}
+function cancelarImportacao(){backupPendente=null;
+ document.getElementById('resumoImportacao').style.display='none';
+ mensagemBackup('Importação cancelada. Nada foi alterado.',false)}
+function aplicarEstadoAtual(){salvarScrims();salvarPool();salvarSerie();salvarDraft();
+ localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));
+ localStorage.setItem('modoLivreDraft',modoLivre?'1':'0');
+ localStorage.setItem('pontos',JSON.stringify(pontos));
+ try{localStorage.setItem('passos',JSON.stringify(passos))}catch(e){}
+ const sel=document.getElementById('formatoSerie');if(sel)delete sel.dataset.escolhendo;
+ historicoDraft=[];salvarHistorico();slotLivre=null;pausarTempo();
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value)||48;
+ fecharCaixaDraft();resetarBuscaDraft();renderScrims();renderPool();
+ desenharPontos();mostrarPassos();resumo();grade();mostrarTempo()}
+function importarBackup(modoImportacao){if(!backupPendente)return;
+ const b=backupPendente;
+ if(modoImportacao==='mesclar'){
+  const ids=new Set(scrims.map(x=>x.id));
+  let novas=0;
+  b.scrims.forEach(sc=>{if(!ids.has(sc.id)){scrims.push(JSON.parse(JSON.stringify(sc)));novas++}});
+  b.poolJogadores.forEach((j,i)=>{j.herois.forEach(h=>{
+   if(!poolJogadores[i].herois.some(x=>x.nome===h.nome))
+    poolJogadores[i].herois.push({nome:h.nome,conforto:h.conforto})})});
+  const se=b.salvosExistentes||{};
+  if(Array.isArray(se.passos))se.passos.forEach(p=>{if(!passos.includes(p))passos.push(p)});
+  if(Array.isArray(se.pontos))se.pontos.forEach(p=>pontos.push(p));
+  backupPendente=null;document.getElementById('resumoImportacao').style.display='none';
+  aplicarEstadoAtual();
+  mensagemBackup('Backup mesclado ✓ '+novas+' scrim(s) nova(s) adicionada(s). Draft e série atuais foram mantidos.',false);
+  return}
+ if(!confirm('Substituir tudo pelos dados do backup? Scrims, pool, draft, série e itens salvos atuais serão trocados.'))return;
+ scrims=JSON.parse(JSON.stringify(b.scrims));
+ poolJogadores=JSON.parse(JSON.stringify(b.poolJogadores));
+ draft=JSON.parse(JSON.stringify(b.draft));
+ funcoesDraft=b.funcoesDraft?JSON.parse(JSON.stringify(b.funcoesDraft))
+  :{aliados:[...FUNCOES_DRAFT],inimigos:[...FUNCOES_DRAFT]};
+ serie=b.serie||seriePadrao();
+ passoDraft=b.passoDraft;modoLivre=b.modoLivre;
+ const se=b.salvosExistentes||{};
+ pontos=Array.isArray(se.pontos)?se.pontos:[];
+ passos=Array.isArray(se.passos)?se.passos:[];
+ backupPendente=null;document.getElementById('resumoImportacao').style.display='none';
+ aplicarEstadoAtual();
+ mensagemBackup('Backup importado ✓ Tudo foi substituído pelos dados do arquivo.',false)}
+
+carregar();desenharPontos();mostrarPassos();renderScrims();renderPool();atualizarUltimoBackup();abrir('inicio');
 </script></body></html>
