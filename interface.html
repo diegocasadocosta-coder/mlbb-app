@@ -70,7 +70,7 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v36</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v37</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -96,6 +96,8 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
    <button class="filtros-btn" onclick="iniciarTempo()">▶ Iniciar</button>
    <button class="filtros-btn" onclick="pausarTempo()">⏸ Pausar</button>
    <button class="filtros-btn" onclick="reiniciarTempo()">↺ Reiniciar</button>
+   <button class="filtros-btn" onclick="voltarEscolha()">⬅ Voltar escolha</button>
+   <button class="filtros-btn" onclick="limparDraft()">🧹 Limpar draft</button>
    <select id="duracaoDraft" onchange="reiniciarTempo()" style="padding:9px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44">
     <option value="30">30s por escolha</option><option value="45">45s</option>
     <option value="60">60s</option><option value="300">5 min total</option></select>
@@ -193,6 +195,7 @@ CARDS.forEach(([t,d,dest])=>{const c=document.createElement('div');c.className='
  c.innerHTML=`<h2>${t}</h2><p>${d}</p>`;c.onclick=()=>abrir(dest);
  document.getElementById('cards').appendChild(c)});
 let herois=[],roles={},funcao='Todos',modo='aliados';
+let historicoDraft=[];
 let draft=JSON.parse(localStorage.getItem('draft')||'{"aliados":[],"inimigos":[],"bans":[]}');
 ['aliados','inimigos','bans'].forEach(m=>{const b=document.createElement('button');
  b.textContent={aliados:'Meu time',inimigos:'Inimigo',bans:'Ban'}[m];b.id='modo-'+m;
@@ -234,7 +237,7 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
    d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
    if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
    if(draft.bans.includes(n))d.classList.add('banido');
-   d.onclick=()=>{const l=draft[modo];const idx=l.indexOf(n);
+   d.onclick=()=>{historicoDraft.push(JSON.stringify(draft));const l=draft[modo];const idx=l.indexOf(n);
     if(idx>=0)l.splice(idx,1);else if(l.length<(modo==='bans'?10:5))l.push(n);
     localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();if(tempoIntervalo)proximoPasso()};
    g.appendChild(d)})})}
@@ -341,6 +344,13 @@ function iniciarTempo(){if(tempoIntervalo||passoDraft>=SEQUENCIA.length)return;m
  tempoIntervalo=setInterval(()=>{if(tempoRestante>0){tempoRestante--;mostrarTempo()}
   else proximoPasso()},1000)}
 function pausarTempo(){clearInterval(tempoIntervalo);tempoIntervalo=null}
+function voltarEscolha(){if(historicoDraft.length){draft=JSON.parse(historicoDraft.pop());
+  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()}
+ if(passoDraft>0)passoDraft--;
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
+function limparDraft(){historicoDraft.push(JSON.stringify(draft));
+ draft={aliados:[],inimigos:[],bans:[]};
+ localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();reiniciarTempo()}
 function reiniciarTempo(){pausarTempo();passoDraft=0;
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
 let segundos=0;
