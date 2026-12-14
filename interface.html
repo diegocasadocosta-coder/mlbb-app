@@ -74,9 +74,12 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .pick-card{border:1px solid #3a3a44;background:rgba(8,10,16,.75);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#5b7bb5;font-weight:800;font-size:22px;overflow:hidden}
 .pick-card img{width:100%;height:240px;object-fit:cover;object-position:top}
 .pick-card span{font-size:15px;color:#ece9e2}
+.filtros-btn:disabled{opacity:.38;cursor:not-allowed}
+.clicavel-livre{cursor:pointer;outline:1px dashed rgba(201,162,39,.65);outline-offset:-5px}
+#textoCodigoDraft{width:100%;min-height:92px;background:#0b0d13;color:#ece9e2;border:1px solid #c9a227;border-radius:12px;padding:12px;font-size:14px;word-break:break-all}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v46</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v47</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -114,9 +117,24 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   <button class="filtros-btn" onclick="reiniciarTempo()">↺ Reiniciar</button>
   <button class="filtros-btn" onclick="voltarEscolha()">⬅ Voltar escolha</button>
   <button class="filtros-btn" onclick="limparDraft()">🧹 Limpar draft</button>
+  <button class="filtros-btn" id="btnModoLivre" onclick="alternarModoLivre()">🆓 Modo livre: desligado</button>
+  <button class="filtros-btn" id="btnPularBan" onclick="pularBan()">⏭ Pular ban</button>
+  <button class="filtros-btn" onclick="exportarDraft()">📋 Exportar código</button>
+  <button class="filtros-btn" onclick="abrirImportarDraft()">📥 Importar código</button>
   <select id="duracaoDraft" onchange="reiniciarTempo()" style="padding:9px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44">
    <option value="48" selected>48s por escolha</option><option value="30">30s</option><option value="45">45s</option>
    <option value="60">60s</option></select>
+ </div>
+ <div id="painelCodigoDraft" style="display:none;max-width:820px;margin:12px auto 0;background:rgba(8,10,16,.94);border:1px solid #c9a227;border-radius:14px;padding:14px">
+  <b style="color:#d8c690">Código do draft</b>
+  <p style="color:#c9c5ba;margin:6px 0 10px">Exportar gera o código para compartilhar. Para importar, cole um código MLBB47 e aperte Importar este código.</p>
+  <textarea id="textoCodigoDraft" placeholder="Cole aqui o código do draft (MLBB47:...)"></textarea>
+  <div id="mensagemCodigoDraft" style="margin-top:8px;font-weight:700"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="filtros-btn" onclick="copiarCodigoDraft()">📋 Copiar código</button>
+   <button class="filtros-btn" onclick="importarDraft()">📥 Importar este código</button>
+   <button class="filtros-btn" onclick="document.getElementById('painelCodigoDraft').style.display='none'">Fechar ✕</button>
+  </div>
  </div>
  <div style="display:flex;justify-content:space-between;margin-top:18px">
   <h3 style="color:#4da3ff">Picks · EQUIPE ALIADA · BLUE SIDE</h3>
@@ -128,14 +146,16 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div id="caixaDraft" style="display:none;position:fixed;inset:30px 12%;background:rgba(8,10,16,.97);border:1px solid #3a3a44;border-radius:18px;z-index:98;padding:20px;overflow:auto">
   <div style="display:flex;justify-content:space-between;align-items:center">
    <h2 id="tituloCaixaDraft">Ban hero</h2>
-   <button class="filtros-btn" onclick="fecharCaixaDraft()">Fechar ✕</button></div>
+   <span style="display:flex;gap:8px">
+   <button class="filtros-btn" id="btnRemoverSlot" style="display:none" onclick="removerSlotLivre()">🗑 Remover deste slot</button>
+   <button class="filtros-btn" onclick="fecharCaixaDraft()">Fechar ✕</button></span></div>
   <div class="filtros" id="modos"></div>
   <div class="filtros" id="funcoes"></div>
   <input id="busca" placeholder="Buscar herói..." oninput="grade()">
   <div class="grade" id="grade"></div>
  </div>
  <div style="text-align:center;margin-top:16px">
-  <button class="big" onclick="abrirCaixaDraft()">🦸 Escolher herói</button>
+  <button class="big" id="btnEscolherHeroi" onclick="abrirCaixaDraft()">🦸 Escolher herói</button>
  </div>
  <div id="bannerEscolha" style="display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(8,10,16,.95);border:1px solid #c9a227;border-radius:14px;padding:14px 34px;text-align:center">
   <div id="bannerTexto" style="font-size:13px;color:#d8c690;letter-spacing:2px"></div>
@@ -223,6 +243,29 @@ let herois=[],roles={},funcao='Todos',modo='aliados';
 let historicoDraft=JSON.parse(localStorage.getItem('historicoDraft')||'[]');
 function salvarHistorico(){localStorage.setItem('historicoDraft',JSON.stringify(historicoDraft))}
 let draft=JSON.parse(localStorage.getItem('draft')||'{"aliados":[],"inimigos":[],"bans":[]}');
+// v47: SEM_ESCOLHA marca slot pulado (pular ban ou tempo esgotado), diferente de slot vazio.
+const SEM_ESCOLHA='∅';
+let modoLivre=localStorage.getItem('modoLivreDraft')==='1',slotLivre=null;
+if(!localStorage.getItem('draftV47Migrado')){
+ ['aliados','inimigos','bans'].forEach(k=>{if(Array.isArray(draft[k]))draft[k]=draft[k].map(v=>v==='' ? SEM_ESCOLHA:v)});
+ localStorage.setItem('draftV47Migrado','1');localStorage.setItem('draft',JSON.stringify(draft))}
+// draft.bans guarda a ordem dos bans: B1,R1,B2,R2,B3,R3,R4,B4,R5,B5.
+const BAN_ORDEM={Blue:[0,2,4,7,9],Red:[1,3,5,6,8]};
+function listaDoSlot(tipo,lado){return tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos)}
+function posicaoSlot(tipo,lado,idx){return tipo==='ban'?BAN_ORDEM[lado][idx]:idx}
+function heroiDoSlot(tipo,lado,idx){return listaDoSlot(tipo,lado)[posicaoSlot(tipo,lado,idx)]||''}
+function definirSlot(tipo,lado,idx,valor){const l=listaDoSlot(tipo,lado),pos=posicaoSlot(tipo,lado,idx);
+ while(l.length<=pos)l.push('');l[pos]=valor}
+function salvarDraft(){localStorage.setItem('draft',JSON.stringify(draft))}
+function registrarHistorico(){historicoDraft.push(JSON.stringify({draft:draft,passo:passoDraft,funcoes:funcoesDraft}));salvarHistorico()}
+function resetarBuscaDraft(){document.getElementById('busca').value='';funcao='Todos';
+ document.querySelectorAll('#funcoes button').forEach((x,idx)=>x.classList.toggle('on',idx===0));info.style.display='none'}
+function heroiUsado(n){return draft.aliados.includes(n)||draft.inimigos.includes(n)||draft.bans.includes(n)}
+// Primeiro passo da ordem oficial ainda sem heroi/sem pulo: para onde o fluxo oficial volta.
+function passoCoerente(){const cont={};
+ for(let i=0;i<SEQUENCIA.length;i++){const[tipo,lado]=SEQUENCIA[i],chave=tipo+lado,idx=cont[chave]||0;
+  cont[chave]=idx+1;if(!heroiDoSlot(tipo,lado,idx))return i}
+ return SEQUENCIA.length}
 ['aliados','inimigos','bans'].forEach(m=>{const b=document.createElement('button');
  b.textContent={aliados:'Meu time',inimigos:'Inimigo',bans:'Ban'}[m];b.id='modo-'+m;
  b.onclick=()=>{modo=m;document.querySelectorAll('#modos button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
@@ -265,17 +308,7 @@ function grade(){const termo=normalizar(document.getElementById('busca').value);
    d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
    if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
    if(draft.bans.includes(n))d.classList.add('banido');
-   d.onclick=()=>{if(passoDraft>=SEQUENCIA.length)return;
-    if(draft.aliados.includes(n)||draft.inimigos.includes(n)||draft.bans.includes(n))return;
-    historicoDraft.push(JSON.stringify(draft));salvarHistorico();
-    const[tipo,lado]=SEQUENCIA[passoDraft];
-    const l=tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos);
-    if(l.length>=(tipo==='ban'?10:5))return;
-    l.push(n);
-    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();mostrarBanner(n);fecharCaixaDraft();
- document.getElementById('busca').value='';funcao='Todos';
- document.querySelectorAll('#funcoes button').forEach((x,idx)=>x.classList.toggle('on',idx===0));
- info.style.display='none';proximoPasso()};
+   d.onclick=()=>escolherHeroi(n);
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 const FUNCOES_DRAFT=['EXP','Jungle','Mid','Gold','Roam'];
@@ -287,13 +320,16 @@ function definirFuncao(lado,idx){const atual=FUNCOES_DRAFT.indexOf(funcoesDraft[
 function slots(){
  // Passo atual da ordem de campeonato, para acender o quadrado/cartao da vez (como na referencia).
  let vezTipo='',vezLado='',vezNumero=0;
- if(typeof SEQUENCIA!=='undefined'&&typeof passoDraft!=='undefined'&&passoDraft<SEQUENCIA.length){
+ if(!modoLivre&&typeof SEQUENCIA!=='undefined'&&typeof passoDraft!=='undefined'&&passoDraft<SEQUENCIA.length){
   [vezTipo,vezLado]=SEQUENCIA[passoDraft];
   vezNumero=SEQUENCIA.slice(0,passoDraft+1).filter(([t,l])=>t===vezTipo&&l===vezLado).length}
  const brilho=cor=>`border:2px solid ${cor};box-shadow:0 0 18px ${cor},inset 0 0 12px ${cor};position:relative;z-index:1`;
  const card=(n,idx,cor,lado)=>{const ativo=vezTipo==='pick'&&vezLado===lado&&vezNumero===idx+1;
-  return `<div><div class="pick-card" style="border-top:4px solid ${cor};${ativo?brilho(cor):''}">
-  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span>`:'P'+(idx+1)}</div>
+  const conteudo=n&&n!==SEM_ESCOLHA?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span>`
+   :(n===SEM_ESCOLHA?'<span style="font-size:34px">∅</span><span>Sem pick</span>':'P'+(idx+1));
+  return `<div><div class="pick-card${modoLivre?' clicavel-livre':''}" onclick="clicarSlot('pick','${lado}',${idx})"
+   title="${modoLivre?'Clique para escolher ou trocar o herói deste slot':''}"
+   style="border-top:4px solid ${cor};${ativo?brilho(cor):''}">${conteudo}</div>
   <div onclick="definirFuncao('${lado==='Blue'?'aliados':'inimigos'}',${idx})" title="Clique para trocar a função"
    style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#ece9e2;background:rgba(8,10,16,.85);cursor:pointer">○ Set role · <b>${funcoesDraft[lado==='Blue'?'aliados':'inimigos'][idx]}</b> ⇄</div>
   <div style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#b8b4a8;background:rgba(8,10,16,.85)">○ ○ ○<br>○ ○ ○ <span style="float:right"><b>Alts</b><br>Add</span></div></div>`};
@@ -301,15 +337,21 @@ function slots(){
  document.getElementById('slotsVermelho').innerHTML=[4,3,2,1,0].map(idx=>card(draft.inimigos[idx],idx,'#ff5a5a','Red')).join('');
  // draft.bans guarda a ordem em que os bans foram feitos: B,R,B,R,B,R depois R,B,R,B.
  // Por isso o ban do Red nao pode ir para o lado azul: cada lado pega os seus, na ordem B1..B5.
- const bansBlue=[0,2,4,7,9].map(i=>draft.bans[i]);
- const bansRed=[1,3,5,6,8].map(i=>draft.bans[i]);
+ const bansBlue=BAN_ORDEM.Blue.map(i=>draft.bans[i]);
+ const bansRed=BAN_ORDEM.Red.map(i=>draft.bans[i]);
  const quadrado=(n,idx,lado)=>{const cor=lado==='Blue'?'#4da3ff':'#ff5a5a';
   const ativo=vezTipo==='ban'&&vezLado===lado&&vezNumero===idx+1;
-  return `<span class="ban-quadrado" style="color:${cor};${ativo?brilho(cor):''}">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:'B'+(idx+1)}</span>`};
+  const conteudo=n&&n!==SEM_ESCOLHA?`<img src="heroes/${slug(n)}.png" alt="${n}">`
+   :(n===SEM_ESCOLHA?'<span style="font-size:14px;line-height:1.3">∅<br>Sem ban</span>':'B'+(idx+1));
+  return `<span class="ban-quadrado${modoLivre?' clicavel-livre':''}" onclick="clicarSlot('ban','${lado}',${idx})"
+   title="${modoLivre?'Clique para escolher ou trocar o ban deste slot':''}"
+   style="color:${cor};${ativo?brilho(cor):''}">${conteudo}</span>`};
  document.getElementById('bansAzul').innerHTML=[0,1,2,3,4].map(idx=>quadrado(bansBlue[idx],idx,'Blue')).join('');
  document.getElementById('bansVermelho').innerHTML=[4,3,2,1,0].map(idx=>quadrado(bansRed[idx],idx,'Red')).join('')}
+function formatarLista(lista,rotuloVazio){const itens=(lista||[]).filter(v=>v).map(v=>v===SEM_ESCOLHA?rotuloVazio:v);
+ return itens.length?itens.join(', '):'—'}
 function resumo(){slots();listaMacro();document.getElementById('resumoDraft').innerHTML=
- `<b>Meu time:</b> ${draft.aliados.join(', ')||'—'}<br><b>Inimigo:</b> ${draft.inimigos.join(', ')||'—'}<br><b>Bans:</b> ${draft.bans.join(', ')||'—'}`}
+ `<b>Meu time:</b> ${formatarLista(draft.aliados,'(sem pick)')}<br><b>Inimigo:</b> ${formatarLista(draft.inimigos,'(sem pick)')}<br><b>Bans:</b> ${formatarLista(draft.bans,'(sem ban)')}`}
 let pontos=JSON.parse(localStorage.getItem('pontos')||'[]');
 const mapa=document.getElementById('mapa');
 function desenharPontos(){mapa.querySelectorAll('.ponto').forEach(p=>p.remove());
@@ -392,11 +434,24 @@ const SEQUENCIA=[['ban','Blue'],['ban','Red'],['ban','Blue'],['ban','Red'],['ban
 ['ban','Red'],['ban','Blue'],['ban','Red'],['ban','Blue'],
 ['pick','Red'],['pick','Blue'],['pick','Blue'],['pick','Red']];
 let passoDraft=Math.min(parseInt(localStorage.getItem('passoDraft')||'0')||0,20),tempoRestante=48,tempoIntervalo=null,passoMostrado=-1;
+function atualizarControlesDraft(){
+ const b=document.getElementById('btnModoLivre');
+ if(b){b.textContent=modoLivre?'🆓 Modo livre: ligado':'🆓 Modo livre: desligado';
+  b.style.background=modoLivre?'#c9a227':'';b.style.color=modoLivre?'#0b0b0e':''}
+ const p=document.getElementById('btnPularBan');
+ if(p){const pode=!modoLivre&&passoDraft<SEQUENCIA.length&&SEQUENCIA[passoDraft][0]==='ban';
+  p.disabled=!pode;p.title=pode?'Pular este ban (sem banir ninguém)':'Só dá para pular quando a vez é de ban'}
+ const e=document.getElementById('btnEscolherHeroi');
+ if(e)e.textContent=modoLivre?'🦸 Modo livre: clique num slot':'🦸 Escolher herói'}
 function mostrarTempo(){const el=document.getElementById('tempoDraft');if(!el)return;
- el.textContent=tempoRestante;
- el.style.color=tempoRestante<=5?'#ff5a5a':'#2ecc71';
+ atualizarControlesDraft();
  localStorage.setItem('passoDraft',passoDraft);
  const fase=document.getElementById('faseDraft');
+ if(modoLivre){el.textContent='—';el.style.color='#d8c690';
+  fase.textContent='Modo livre · clique num ban ou pick para preencher/trocar';fase.style.color='#d8c690';
+  if(passoDraft!==passoMostrado){passoMostrado=passoDraft;slots()}return}
+ el.textContent=tempoRestante;
+ el.style.color=tempoRestante<=5?'#ff5a5a':'#2ecc71';
  if(passoDraft!==passoMostrado){passoMostrado=passoDraft;slots()}
  if(passoDraft>=SEQUENCIA.length){fase.textContent='Draft concluído ✓';fase.style.color='#2ecc71';return}
  const[tipo,lado]=SEQUENCIA[passoDraft];
@@ -406,36 +461,162 @@ function mostrarTempo(){const el=document.getElementById('tempoDraft');if(!el)re
  modo=tipo==='ban'?'bans':(lado==='Blue'?'aliados':'inimigos');
  document.querySelectorAll('#modos button').forEach(x=>x.classList.remove('on'));
  const mb=document.getElementById('modo-'+modo);if(mb)mb.classList.add('on')}
-function proximoPasso(tempoEsgotado){if(passoDraft>=SEQUENCIA.length)return;
- if(tempoEsgotado){historicoDraft.push(JSON.stringify(draft));salvarHistorico();
+function proximoPasso(tempoEsgotado){if(modoLivre||passoDraft>=SEQUENCIA.length)return;
+ if(tempoEsgotado){registrarHistorico();
   const[tipo,lado]=SEQUENCIA[passoDraft];
-  (tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos)).push('');
-  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()}
+  const idx=SEQUENCIA.slice(0,passoDraft).filter(([t,l])=>t===tipo&&l===lado).length;
+  definirSlot(tipo,lado,idx,SEM_ESCOLHA);
+  salvarDraft();resumo();grade()}
  passoDraft++;
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo();
  if(passoDraft>=SEQUENCIA.length){pausarTempo();alert('Draft concluído!')}}
-function abrirCaixaDraft(){if(passoDraft>=SEQUENCIA.length){alert('Draft concluído! Use Voltar escolha ou Limpar draft.');return}const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
- document.getElementById('tituloCaixaDraft').textContent=(tipo==='ban'?'Ban hero':'Pick hero')+' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM');
- document.getElementById('busca').value='';funcao='Todos';
- document.querySelectorAll('#funcoes button').forEach((x,idx)=>x.classList.toggle('on',idx===0));
- info.style.display='none';document.getElementById('caixaDraft').style.display='block';grade();
+function abrirCaixaDraft(){
+ const btnRemover=document.getElementById('btnRemoverSlot');
+ if(modoLivre){
+  if(!slotLivre){alert('No modo livre, clique direto no slot de ban ou pick que você quer preencher.');return}
+  const{tipo,lado,idx}=slotLivre,atual=heroiDoSlot(tipo,lado,idx);
+  document.getElementById('tituloCaixaDraft').textContent=
+   (atual&&atual!==SEM_ESCOLHA?'Trocar herói':(tipo==='ban'?'Ban hero':'Pick hero'))
+   +' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM')+' · '+(tipo==='ban'?'B':'P')+(idx+1);
+  if(btnRemover)btnRemover.style.display=atual?'':'none';
+ }else{
+  if(passoDraft>=SEQUENCIA.length){alert('Draft concluído! Use Voltar escolha ou Limpar draft.');return}
+  const[tipo,lado]=SEQUENCIA[passoDraft];
+  document.getElementById('tituloCaixaDraft').textContent=(tipo==='ban'?'Ban hero':'Pick hero')+' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM');
+  if(btnRemover)btnRemover.style.display='none';
+ }
+ resetarBuscaDraft();document.getElementById('caixaDraft').style.display='block';grade();
  document.getElementById('busca').focus()}
+function clicarSlot(tipo,lado,idx){if(!modoLivre)return;slotLivre={tipo:tipo,lado:lado,idx:idx};abrirCaixaDraft()}
+function removerSlotLivre(){if(!modoLivre||!slotLivre)return;
+ const{tipo,lado,idx}=slotLivre;if(!heroiDoSlot(tipo,lado,idx))return;
+ registrarHistorico();definirSlot(tipo,lado,idx,'');salvarDraft();slotLivre=null;
+ fecharCaixaDraft();resetarBuscaDraft();resumo();grade();mostrarTempo()}
+function alternarModoLivre(){modoLivre=!modoLivre;
+ localStorage.setItem('modoLivreDraft',modoLivre?'1':'0');slotLivre=null;
+ fecharCaixaDraft();info.style.display='none';
+ if(modoLivre){pausarTempo()}
+ else{passoDraft=passoCoerente();tempoRestante=parseInt(document.getElementById('duracaoDraft').value)}
+ resumo();grade();mostrarTempo()}
+function escolherHeroi(n){
+ if(modoLivre){
+  if(!slotLivre)return;
+  const{tipo,lado,idx}=slotLivre,atual=heroiDoSlot(tipo,lado,idx);
+  if(n===atual){fecharCaixaDraft();resetarBuscaDraft();slotLivre=null;return}
+  if(heroiUsado(n))return;
+  registrarHistorico();definirSlot(tipo,lado,idx,n);salvarDraft();
+  resumo();grade();mostrarBanner(n,tipo,lado);fecharCaixaDraft();resetarBuscaDraft();
+  slotLivre=null;mostrarTempo();return}
+ if(passoDraft>=SEQUENCIA.length||heroiUsado(n))return;
+ const[tipo,lado]=SEQUENCIA[passoDraft];
+ const idx=SEQUENCIA.slice(0,passoDraft).filter(([t,l])=>t===tipo&&l===lado).length;
+ registrarHistorico();definirSlot(tipo,lado,idx,n);salvarDraft();
+ resumo();grade();mostrarBanner(n,tipo,lado);fecharCaixaDraft();resetarBuscaDraft();proximoPasso()}
+function pularBan(){
+ if(modoLivre||passoDraft>=SEQUENCIA.length)return;
+ const[tipo,lado]=SEQUENCIA[passoDraft];if(tipo!=='ban')return;
+ const idx=SEQUENCIA.slice(0,passoDraft).filter(([t,l])=>t===tipo&&l===lado).length;
+ registrarHistorico();definirSlot(tipo,lado,idx,SEM_ESCOLHA);salvarDraft();
+ fecharCaixaDraft();resetarBuscaDraft();resumo();grade();
+ passoDraft++;tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
+// --- Exportar/importar draft por codigo (MLBB47:...) ---
+function codigoDoDraft(d,f){
+ const cinco=lista=>[0,1,2,3,4].map(i=>(lista||[])[i]||'');
+ const dados={v:47,aliados:cinco(d.aliados),inimigos:cinco(d.inimigos),
+  bansBlue:BAN_ORDEM.Blue.map(i=>(d.bans||[])[i]||''),
+  bansRed:BAN_ORDEM.Red.map(i=>(d.bans||[])[i]||''),
+  funcoes:{aliados:[0,1,2,3,4].map(i=>(f.aliados||[])[i]||FUNCOES_DRAFT[i]),
+           inimigos:[0,1,2,3,4].map(i=>(f.inimigos||[])[i]||FUNCOES_DRAFT[i])}};
+ const bytes=new TextEncoder().encode(JSON.stringify(dados));let bin='';
+ bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return 'MLBB47:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function analisarCodigoDraft(codigo,listaHerois){
+ const texto=(codigo||'').replace(/\s+/g,'');
+ if(!texto.startsWith('MLBB47:'))
+  throw new Error('Esse código não parece ser um draft da v47. Confira se copiou o código inteiro, começando com MLBB47:');
+ let dados;
+ try{let b64=texto.slice(7).replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length%4)b64+='=';
+  const bin=atob(b64),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  dados=JSON.parse(new TextDecoder().decode(bytes))}
+ catch(e){throw new Error('Não consegui ler esse código. Confira se ele foi copiado inteiro e tente de novo. O draft atual não foi alterado.')}
+ if(!dados||typeof dados!=='object'||Array.isArray(dados))
+  throw new Error('Esse código está incompleto ou danificado. O draft atual não foi alterado.');
+ const listas=['aliados','inimigos','bansBlue','bansRed'];
+ for(const k of listas)
+  if(!Array.isArray(dados[k])||dados[k].length!==5||dados[k].some(v=>typeof v!=='string'))
+   throw new Error('Esse código está incompleto ou danificado. O draft atual não foi alterado.');
+ const usados=new Set();
+ for(const k of listas)for(const v of dados[k]){
+  if(v===''||v===SEM_ESCOLHA)continue;
+  if(!listaHerois.includes(v))
+   throw new Error('O código tem um herói que não conheço: '+v+'. O draft atual não foi alterado.');
+  if(usados.has(v))
+   throw new Error('O código tem o herói '+v+' repetido. O draft atual não foi alterado.');
+  usados.add(v)}
+ if(!dados.funcoes||!Array.isArray(dados.funcoes.aliados)||!Array.isArray(dados.funcoes.inimigos)
+  ||dados.funcoes.aliados.length!==5||dados.funcoes.inimigos.length!==5
+  ||[...dados.funcoes.aliados,...dados.funcoes.inimigos].some(v=>!FUNCOES_DRAFT.includes(v)))
+  throw new Error('Esse código está incompleto ou danificado. O draft atual não foi alterado.');
+ const bans=[];BAN_ORDEM.Blue.forEach((pos,i)=>bans[pos]=dados.bansBlue[i]);
+ BAN_ORDEM.Red.forEach((pos,i)=>bans[pos]=dados.bansRed[i]);
+ for(let i=0;i<10;i++)if(bans[i]===undefined)bans[i]='';
+ return{draft:{aliados:[...dados.aliados],inimigos:[...dados.inimigos],bans:bans},
+  funcoes:{aliados:[...dados.funcoes.aliados],inimigos:[...dados.funcoes.inimigos]}}}
+function mensagemCodigo(texto,erro){const m=document.getElementById('mensagemCodigoDraft');
+ if(m){m.textContent=texto;m.style.color=erro?'#ff8a8a':'#2ecc71'}}
+function mostrarPainelCodigo(){document.getElementById('painelCodigoDraft').style.display='block'}
+async function copiarTextoCodigo(){
+ const campo=document.getElementById('textoCodigoDraft');campo.focus();campo.select();
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('sem clipboard');
+  await navigator.clipboard.writeText(campo.value);
+  mensagemCodigo('Código copiado ✓ É só colar onde quiser compartilhar.',false)}
+ catch(e){mensagemCodigo('Selecione o código acima e copie manualmente (Ctrl+C).',false)}}
+async function exportarDraft(){mostrarPainelCodigo();
+ document.getElementById('textoCodigoDraft').value=codigoDoDraft(draft,funcoesDraft);
+ await copiarTextoCodigo()}
+async function copiarCodigoDraft(){
+ if(!document.getElementById('textoCodigoDraft').value){await exportarDraft();return}
+ mostrarPainelCodigo();await copiarTextoCodigo()}
+function abrirImportarDraft(){mostrarPainelCodigo();
+ mensagemCodigo('Cole o código recebido e aperte “Importar este código”.',false);
+ const c=document.getElementById('textoCodigoDraft');c.focus();c.select()}
+function importarDraft(){
+ const campo=document.getElementById('textoCodigoDraft');let resultado;
+ try{resultado=analisarCodigoDraft(campo.value,herois)}
+ catch(e){mensagemCodigo(e.message,true);return}
+ registrarHistorico();draft=resultado.draft;funcoesDraft=resultado.funcoes;
+ salvarDraft();localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));
+ slotLivre=null;passoDraft=passoCoerente();
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value);
+ fecharCaixaDraft();resetarBuscaDraft();resumo();grade();mostrarTempo();
+ mensagemCodigo('Draft importado ✓ Bans, picks e funções restaurados.',false)}
 function fecharCaixaDraft(){document.getElementById('caixaDraft').style.display='none'}
-function mostrarBanner(nome){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
+function mostrarBanner(nome,tipoEscolha,ladoEscolha){
+ const[tipo,lado]=tipoEscolha?[tipoEscolha,ladoEscolha]:SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('bannerTexto').textContent=(lado==='Blue'?'OUR SIDE ':'ENEMY SIDE ')+(tipo==='ban'?'BAN':'PICK');
  document.getElementById('bannerNome').textContent=nome.toUpperCase();
  const b=document.getElementById('bannerEscolha');b.style.display='block';
  setTimeout(()=>b.style.display='none',2200)}
-function iniciarTempo(){if(tempoIntervalo||passoDraft>=SEQUENCIA.length)return;mostrarTempo();
+function iniciarTempo(){if(modoLivre){alert('Você está no modo livre. Desligue o modo livre para usar o contador da ordem oficial.');return}
+ if(tempoIntervalo||passoDraft>=SEQUENCIA.length)return;mostrarTempo();
  tempoIntervalo=setInterval(()=>{if(tempoRestante>1){tempoRestante--;mostrarTempo()}
   else{tempoRestante=0;mostrarTempo();proximoPasso(true)}},1000)}
 function pausarTempo(){clearInterval(tempoIntervalo);tempoIntervalo=null}
-function voltarEscolha(){if(passoDraft<=0)return;
- if(historicoDraft.length){draft=JSON.parse(historicoDraft.pop());salvarHistorico();
-  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()}
- passoDraft--;
- tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
-function limparDraft(){historicoDraft=[];salvarHistorico();
+function voltarEscolha(){
+ if(!historicoDraft.length&&passoDraft<=0)return;
+ if(historicoDraft.length){const entrada=JSON.parse(historicoDraft.pop());salvarHistorico();
+  if(entrada&&entrada.draft){draft=entrada.draft;
+   if(entrada.funcoes){funcoesDraft=entrada.funcoes;
+    localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft))}
+   passoDraft=typeof entrada.passo==='number'?entrada.passo:Math.max(0,passoDraft-1)}
+  else{draft=entrada;passoDraft=Math.max(0,passoDraft-1)}
+  salvarDraft()}
+ else passoDraft=Math.max(0,passoDraft-1);
+ slotLivre=null;fecharCaixaDraft();resetarBuscaDraft();
+ tempoRestante=parseInt(document.getElementById('duracaoDraft').value);
+ resumo();grade();mostrarTempo()}
+function limparDraft(){historicoDraft=[];salvarHistorico();slotLivre=null;
  draft={aliados:[],inimigos:[],bans:[]};passoDraft=0;
  funcoesDraft={aliados:[...FUNCOES_DRAFT],inimigos:[...FUNCOES_DRAFT]};
  localStorage.setItem('funcoesDraft',JSON.stringify(funcoesDraft));
@@ -452,10 +633,10 @@ function relogio(d){segundos=Math.max(0,segundos+d);
  b.style.borderRadius='8px';b.onclick=()=>ctx.strokeStyle=cor;
  document.getElementById('cores').appendChild(b)});
 function listaMacro(){
- const linha=(n,f,cor)=>`<div onclick="selecionarHeroiMapa('${(n||'').replace(/'/g,"\\'")}')" style="cursor:pointer;padding:6px 4px;border-bottom:1px solid #22345e;color:${cor}">${f} — <b>${n||'vazio'}</b></div>`;
+ const linha=(n,f,cor)=>`<div onclick="selecionarHeroiMapa('${(n||'').replace(/'/g,"\\'")}')" style="cursor:pointer;padding:6px 4px;border-bottom:1px solid #22345e;color:${cor}">${f} — <b>${n===SEM_ESCOLHA?'sem pick':(n||'vazio')}</b></div>`;
  document.getElementById('aliadosMacro').innerHTML=funcoesDraft.aliados.map((f,idx)=>linha(draft.aliados[idx],f,'#4da3ff')).join('');
  document.getElementById('inimigosMacro').innerHTML=funcoesDraft.inimigos.map((f,idx)=>linha(draft.inimigos[idx],f,'#ff5a5a')).join('')}
-function selecionarHeroiMapa(n){if(!n){alert('Monte o draft primeiro na aba Draft.');return}
+function selecionarHeroiMapa(n){if(!n||n===SEM_ESCOLHA){alert('Monte o draft primeiro na aba Draft.');return}
  heroiSelecionadoMapa=n;ferramenta='heroi';
  document.querySelectorAll('#ferramentas button').forEach((x,idx)=>x.classList.toggle('on',idx===2));
  alert(n+' selecionado. Agora clique no ponto do mapa.')}
