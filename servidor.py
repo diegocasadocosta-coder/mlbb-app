@@ -8,7 +8,7 @@ import sys
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-VERSAO = "v41"
+VERSAO = "v42"
 BASE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE)
 proc = None
@@ -116,7 +116,7 @@ def atualizar_atalho():
 
 
 # --- atualização automática via GitHub do Diego ---
-VERSAO = 41
+VERSAO = 42
 REPO_RAW = "https://api.github.com/repos/diegocasadocosta-coder/mlbb-app/contents"
 
 def auto_atualizar():
