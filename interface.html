@@ -68,9 +68,15 @@ input{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:10
 #desenho{position:absolute;inset:0;width:100%;height:100%}
 .ponto{position:absolute;width:16px;height:16px;border-radius:50%;background:#ffd94d;border:2px solid #0b0d13;transform:translate(-50%,-50%)}
 pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;padding:18px;white-space:pre-wrap;line-height:1.6}
+
+.ban-quadrado{width:92px;height:92px;border:1px solid #3a3a44;background:rgba(8,10,16,.85);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#5b7bb5;overflow:hidden}
+.ban-quadrado img{width:100%;height:100%;object-fit:cover;filter:grayscale(.7)}
+.pick-card{border:1px solid #3a3a44;background:rgba(8,10,16,.75);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#5b7bb5;font-weight:800;font-size:22px;overflow:hidden}
+.pick-card img{width:100%;height:240px;object-fit:cover}
+.pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v37</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v38</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -104,17 +110,18 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   </div></div>
   <div id="bansVermelho" style="display:flex;gap:10px"></div>
  </div>
- <div style="display:grid;grid-template-columns:280px 1fr 320px;gap:16px;margin-top:16px;align-items:start">
-  <div><h3 style="color:#4da3ff;margin-bottom:10px">EQUIPE ALIADA · BLUE SIDE</h3><div id="slotsAzul"></div></div>
-  <div>
-   <div class="filtros" id="modos"></div>
-   <div class="filtros" id="funcoes"></div>
-   <input id="busca" placeholder="Buscar herói..." oninput="grade()">
-   <div class="grade" id="grade"></div>
-  </div>
-  <div>
-   <h3 style="color:#ff5a5a;margin-bottom:10px">EQUIPE INIMIGA · RED SIDE</h3><div id="slotsVermelho"></div>
-  </div>
+ <div style="display:flex;justify-content:space-between;margin-top:18px">
+  <h3 style="color:#4da3ff">Picks · EQUIPE ALIADA · BLUE SIDE</h3>
+  <h3 style="color:#ff5a5a">EQUIPE INIMIGA · RED SIDE · Picks</h3></div>
+ <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:8px">
+  <div id="slotsAzul" style="display:contents"></div>
+  <div id="slotsVermelho" style="display:contents"></div>
+ </div>
+ <div style="margin-top:18px">
+  <div class="filtros" id="modos"></div>
+  <div class="filtros" id="funcoes"></div>
+  <input id="busca" placeholder="Buscar herói..." oninput="grade()">
+  <div class="grade" id="grade"></div>
  </div>
  <div class="resumo" id="resumoDraft" style="margin-top:14px"></div>
 </section>
@@ -243,15 +250,13 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
- const slot=(n,i,cor)=>`<div class="slot" style="border-left:4px solid ${cor}">
-  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:'<span style="font-size:26px">○</span>'}
-  <div><b>${n||'Herói'}</b><br><span style="color:#b8b4a8">${funcoes[i]}</span></div></div>`;
- document.getElementById('slotsAzul').innerHTML=funcoes.map((f,i)=>slot(draft.aliados[i],i,'#4da3ff')).join('');
- document.getElementById('slotsVermelho').innerHTML=funcoes.map((f,i)=>slot(draft.inimigos[i],i,'#ff5a5a')).join('');
- const circulo=(n,i)=>`<span class="ban-circulo">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:i+1}</span>`;
- document.getElementById('bansAzul').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i],i)).join('');
- document.getElementById('bansVermelho').innerHTML=[0,1,2,3,4].map(i=>circulo(draft.bans[i+5],i)).join('');
-}
+ const card=(n,idx,cor)=>`<div class="pick-card" style="border-top:4px solid ${cor}">
+  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span><span style="color:#b8b4a8;font-size:13px">${funcoes[idx]}</span>`:'P'+(idx+1)}</div>`;
+ document.getElementById('slotsAzul').innerHTML=[0,1,2,3,4].map(idx=>card(draft.aliados[idx],idx,'#4da3ff')).join('');
+ document.getElementById('slotsVermelho').innerHTML=[4,3,2,1,0].map(idx=>card(draft.inimigos[idx],idx,'#ff5a5a')).join('');
+ const quadrado=(n,idx)=>`<span class="ban-quadrado">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:'B'+(idx+1)}</span>`;
+ document.getElementById('bansAzul').innerHTML=[0,1,2,3,4].map(idx=>quadrado(draft.bans[idx],idx)).join('');
+ document.getElementById('bansVermelho').innerHTML=[4,3,2,1,0].map(idx=>quadrado(draft.bans[idx+5],idx)).join('')}
 function resumo(){slots();listaMacro();document.getElementById('resumoDraft').innerHTML=
  `<b>Meu time:</b> ${draft.aliados.join(', ')||'—'}<br><b>Inimigo:</b> ${draft.inimigos.join(', ')||'—'}<br><b>Bans:</b> ${draft.bans.join(', ')||'—'}`}
 let pontos=JSON.parse(localStorage.getItem('pontos')||'[]');
