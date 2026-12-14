@@ -76,7 +76,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v41</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v42</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -220,7 +220,8 @@ CARDS.forEach(([t,d,dest])=>{const c=document.createElement('div');c.className='
  c.innerHTML=`<h2>${t}</h2><p>${d}</p>`;c.onclick=()=>abrir(dest);
  document.getElementById('cards').appendChild(c)});
 let herois=[],roles={},funcao='Todos',modo='aliados';
-let historicoDraft=[];
+let historicoDraft=JSON.parse(localStorage.getItem('historicoDraft')||'[]');
+function salvarHistorico(){localStorage.setItem('historicoDraft',JSON.stringify(historicoDraft))}
 let draft=JSON.parse(localStorage.getItem('draft')||'{"aliados":[],"inimigos":[],"bans":[]}');
 ['aliados','inimigos','bans'].forEach(m=>{const b=document.createElement('button');
  b.textContent={aliados:'Meu time',inimigos:'Inimigo',bans:'Ban'}[m];b.id='modo-'+m;
@@ -246,7 +247,7 @@ function moverInfo(e){info.style.left=Math.min(e.clientX+22,innerWidth-320)+'px'
  info.style.top=Math.max(10,Math.min(e.clientY-40,innerHeight-330))+'px'}
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 async function carregar(){herois=await(await fetch('heroes.json')).json();
- roles=await(await fetch('hero-roles.json')).json();grade();resumo()}
+ roles=await(await fetch('hero-roles.json')).json();grade();resumo();mostrarTempo()}
 function grade(){const termo=document.getElementById('busca').value.toLowerCase();
  const g=document.getElementById('grade');g.innerHTML='';
  const classes=funcao==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[funcao];
@@ -262,9 +263,14 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
    d.draggable=true;d.ondragstart=e=>e.dataTransfer.setData('text/plain',n);
    if(draft.aliados.includes(n)||draft.inimigos.includes(n))d.classList.add('escolhido');
    if(draft.bans.includes(n))d.classList.add('banido');
-   d.onclick=()=>{historicoDraft.push(JSON.stringify(draft));const l=draft[modo];const idx=l.indexOf(n);
-    if(idx>=0)l.splice(idx,1);else if(l.length<(modo==='bans'?10:5))l.push(n);
-    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();mostrarBanner(n);fecharCaixaDraft();if(tempoIntervalo)proximoPasso()};
+   d.onclick=()=>{if(passoDraft>=SEQUENCIA.length)return;
+    if(draft.aliados.includes(n)||draft.inimigos.includes(n)||draft.bans.includes(n))return;
+    historicoDraft.push(JSON.stringify(draft));salvarHistorico();
+    const[tipo,lado]=SEQUENCIA[passoDraft];
+    const l=tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos);
+    if(l.length>=(tipo==='ban'?10:5))return;
+    l.push(n);
+    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();mostrarBanner(n);fecharCaixaDraft();proximoPasso()};
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
@@ -362,10 +368,11 @@ const SEQUENCIA=[['ban','Blue'],['ban','Red'],['ban','Blue'],['ban','Red'],['ban
 ['pick','Blue'],['pick','Red'],['pick','Red'],['pick','Blue'],['pick','Blue'],['pick','Red'],
 ['ban','Red'],['ban','Blue'],['ban','Red'],['ban','Blue'],
 ['pick','Red'],['pick','Blue'],['pick','Blue'],['pick','Red']];
-let passoDraft=0,tempoRestante=48,tempoIntervalo=null,passoMostrado=0;
+let passoDraft=Math.min(parseInt(localStorage.getItem('passoDraft')||'0')||0,20),tempoRestante=48,tempoIntervalo=null,passoMostrado=-1;
 function mostrarTempo(){const el=document.getElementById('tempoDraft');if(!el)return;
  el.textContent=tempoRestante;
- el.style.color=tempoRestante<=5?'#ff5a5a':'#ffd94d';
+ el.style.color=tempoRestante<=5?'#ff5a5a':'#2ecc71';
+ localStorage.setItem('passoDraft',passoDraft);
  const fase=document.getElementById('faseDraft');
  if(passoDraft!==passoMostrado){passoMostrado=passoDraft;slots()}
  if(passoDraft>=SEQUENCIA.length){fase.textContent='Draft concluído ✓';fase.style.color='#2ecc71';return}
@@ -376,10 +383,15 @@ function mostrarTempo(){const el=document.getElementById('tempoDraft');if(!el)re
  modo=tipo==='ban'?'bans':(lado==='Blue'?'aliados':'inimigos');
  document.querySelectorAll('#modos button').forEach(x=>x.classList.remove('on'));
  const mb=document.getElementById('modo-'+modo);if(mb)mb.classList.add('on')}
-function proximoPasso(){passoDraft++;
+function proximoPasso(tempoEsgotado){if(passoDraft>=SEQUENCIA.length)return;
+ if(tempoEsgotado){historicoDraft.push(JSON.stringify(draft));salvarHistorico();
+  const[tipo,lado]=SEQUENCIA[passoDraft];
+  (tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos)).push('');
+  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()}
+ passoDraft++;
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo();
  if(passoDraft>=SEQUENCIA.length){pausarTempo();alert('Draft concluído!')}}
-function abrirCaixaDraft(){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
+function abrirCaixaDraft(){if(passoDraft>=SEQUENCIA.length){alert('Draft concluído! Use Voltar escolha ou Limpar draft.');return}const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('tituloCaixaDraft').textContent=(tipo==='ban'?'Ban hero':'Pick hero')+' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM');
  document.getElementById('caixaDraft').style.display='block';grade()}
 function fecharCaixaDraft(){document.getElementById('caixaDraft').style.display='none'}
@@ -390,16 +402,17 @@ function mostrarBanner(nome){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQU
  setTimeout(()=>b.style.display='none',2200)}
 function iniciarTempo(){if(tempoIntervalo||passoDraft>=SEQUENCIA.length)return;mostrarTempo();
  tempoIntervalo=setInterval(()=>{if(tempoRestante>0){tempoRestante--;mostrarTempo()}
-  else proximoPasso()},1000)}
+  else proximoPasso(true)},1000)}
 function pausarTempo(){clearInterval(tempoIntervalo);tempoIntervalo=null}
-function voltarEscolha(){if(historicoDraft.length){draft=JSON.parse(historicoDraft.pop());
+function voltarEscolha(){if(passoDraft<=0)return;
+ if(historicoDraft.length){draft=JSON.parse(historicoDraft.pop());salvarHistorico();
   localStorage.setItem('draft',JSON.stringify(draft));resumo();grade()}
- if(passoDraft>0)passoDraft--;
+ passoDraft--;
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
-function limparDraft(){historicoDraft.push(JSON.stringify(draft));
- draft={aliados:[],inimigos:[],bans:[]};
+function limparDraft(){historicoDraft=[];salvarHistorico();
+ draft={aliados:[],inimigos:[],bans:[]};passoDraft=0;
  localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();reiniciarTempo()}
-function reiniciarTempo(){pausarTempo();passoDraft=0;
+function reiniciarTempo(){pausarTempo();
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value);mostrarTempo()}
 let segundos=0;
 function relogio(d){segundos=Math.max(0,segundos+d);
