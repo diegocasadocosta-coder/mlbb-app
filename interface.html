@@ -76,7 +76,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v38</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v39</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -94,7 +94,9 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 <section class="aba" id="aba-draft" style="background:linear-gradient(90deg,rgba(16,60,140,.55) 0%,rgba(10,30,70,.35) 32%,rgba(8,8,12,.2) 50%,rgba(40,10,18,.35) 68%,rgba(120,18,28,.55) 100%);
  border-radius:20px;padding:20px;border:1px solid #3a3a44">
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-  <div id="bansAzul" style="display:flex;gap:10px"></div>
+  <div style="display:flex;gap:0;align-items:stretch">
+   <div style="background:linear-gradient(90deg,#123a7a,transparent);padding:10px 18px;display:flex;align-items:center"><b>Our Side</b></div>
+   <div><div style="font-size:12px;color:#b8b4a8">Bans</div><div id="bansAzul" style="display:flex;gap:0"></div></div></div>
   <div style="text-align:center"><b style="font-size:19px">Draft · BO7 · Jogo 1</b><br>
   <span style="color:#b8b4a8">Clique no herói para adicionar ao modo escolhido</span>
   <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">
@@ -108,7 +110,9 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
     <option value="30">30s por escolha</option><option value="45">45s</option>
     <option value="60">60s</option><option value="300">5 min total</option></select>
   </div></div>
-  <div id="bansVermelho" style="display:flex;gap:10px"></div>
+  <div style="display:flex;gap:0;align-items:stretch">
+   <div><div style="font-size:12px;color:#b8b4a8;text-align:right">Bans</div><div id="bansVermelho" style="display:flex;gap:0"></div></div>
+   <div style="background:linear-gradient(270deg,#7a1220,transparent);padding:10px 18px;display:flex;align-items:center"><b>Enemy Side</b></div></div>
  </div>
  <div style="display:flex;justify-content:space-between;margin-top:18px">
   <h3 style="color:#4da3ff">Picks · EQUIPE ALIADA · BLUE SIDE</h3>
@@ -250,8 +254,10 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
- const card=(n,idx,cor)=>`<div class="pick-card" style="border-top:4px solid ${cor}">
-  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span><span style="color:#b8b4a8;font-size:13px">${funcoes[idx]}</span>`:'P'+(idx+1)}</div>`;
+ const card=(n,idx,cor)=>`<div><div class="pick-card" style="border-top:4px solid ${cor}">
+  ${n?`<img src="heroes/${slug(n)}.png" alt="${n}"><span>${n}</span>`:'P'+(idx+1)}</div>
+  <div style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#b8b4a8;background:rgba(8,10,16,.85)">○ Set role · ${funcoes[idx]}</div>
+  <div style="border:1px solid #3a3a44;padding:8px 10px;font-size:13px;color:#b8b4a8;background:rgba(8,10,16,.85)">○ ○ ○<br>○ ○ ○ <span style="float:right"><b>Alts</b><br>Add</span></div></div>`;
  document.getElementById('slotsAzul').innerHTML=[0,1,2,3,4].map(idx=>card(draft.aliados[idx],idx,'#4da3ff')).join('');
  document.getElementById('slotsVermelho').innerHTML=[4,3,2,1,0].map(idx=>card(draft.inimigos[idx],idx,'#ff5a5a')).join('');
  const quadrado=(n,idx)=>`<span class="ban-quadrado">${n?`<img src="heroes/${slug(n)}.png" alt="${n}">`:'B'+(idx+1)}</span>`;
