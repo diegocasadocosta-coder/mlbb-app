@@ -76,7 +76,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .pick-card span{font-size:15px;color:#ece9e2}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v42</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v43</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -270,7 +270,10 @@ function grade(){const termo=document.getElementById('busca').value.toLowerCase(
     const l=tipo==='ban'?draft.bans:(lado==='Blue'?draft.aliados:draft.inimigos);
     if(l.length>=(tipo==='ban'?10:5))return;
     l.push(n);
-    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();mostrarBanner(n);fecharCaixaDraft();proximoPasso()};
+    localStorage.setItem('draft',JSON.stringify(draft));resumo();grade();mostrarBanner(n);fecharCaixaDraft();
+ document.getElementById('busca').value='';funcao='Todos';
+ document.querySelectorAll('#funcoes button').forEach((x,idx)=>x.classList.toggle('on',idx===0));
+ info.style.display='none';proximoPasso()};
    g.appendChild(d)})})}
 const META=[['Freya','99%'],['Atlas','93%'],['Hirara','88%'],['Paquito','85%'],['Marcel','74%'],['Fanny','65%']];
 function slots(){const funcoes=['EXP','Jungle','Mid','Gold','Roam'];
@@ -393,7 +396,7 @@ function proximoPasso(tempoEsgotado){if(passoDraft>=SEQUENCIA.length)return;
  if(passoDraft>=SEQUENCIA.length){pausarTempo();alert('Draft concluído!')}}
 function abrirCaixaDraft(){if(passoDraft>=SEQUENCIA.length){alert('Draft concluído! Use Voltar escolha ou Limpar draft.');return}const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('tituloCaixaDraft').textContent=(tipo==='ban'?'Ban hero':'Pick hero')+' · '+(lado==='Blue'?'BLUE TEAM':'RED TEAM');
- document.getElementById('caixaDraft').style.display='block';grade()}
+ document.getElementById('busca').value='';info.style.display='none';document.getElementById('caixaDraft').style.display='block';grade()}
 function fecharCaixaDraft(){document.getElementById('caixaDraft').style.display='none'}
 function mostrarBanner(nome){const[tipo,lado]=SEQUENCIA[Math.min(passoDraft,SEQUENCIA.length-1)];
  document.getElementById('bannerTexto').textContent=(lado==='Blue'?'OUR SIDE ':'ENEMY SIDE ')+(tipo==='ban'?'BAN':'PICK');
