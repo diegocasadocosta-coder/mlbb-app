@@ -101,9 +101,48 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
 .jogador-card input{width:100%}
 .pool-heroi{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .pool-heroi img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}
+
+/* v51: Scout + Relatorios */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi{background:rgba(8,10,16,.94);border:1px solid #c9a227;border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;color:#ffd94d;line-height:1.1}
+.kpi span{color:#c9c5ba;font-size:13px;font-weight:700;letter-spacing:.5px}
+.grade-graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px;margin-top:16px}
+.grafico-card{background:rgba(8,10,16,.94);border:1px solid #22345e;border-radius:16px;padding:16px}
+.grafico-card h2{color:#d8c690;letter-spacing:1px;font-size:18px;margin-bottom:4px}
+.grafico-card p{color:#b8b4a8;font-size:13px;line-height:1.5;margin-bottom:10px}
+.grafico-card canvas{width:100%;height:auto;display:block;background:#0d1220;border-radius:10px}
+.tabela-dados{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.tabela-dados th,.tabela-dados td{border-bottom:1px solid #22345e;padding:8px 10px;text-align:left;vertical-align:top}
+.tabela-dados th{color:#d8c690;letter-spacing:.5px;background:rgba(16,26,48,.8)}
+.tabela-dados td.num,.tabela-dados th.num{text-align:right}
+.estado-vazio{border:1px dashed #c9a227;border-radius:14px;padding:20px;line-height:1.7;color:#e8e2d0;background:rgba(8,10,16,.75)}
+.scout-layout{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start;margin-top:14px}
+.scout-lista{display:grid;gap:10px}
+.scout-adv{text-align:left;width:100%;padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,#1a2440,#10182c);
+ color:#f0e8d0;border:1px solid #2a3a63;cursor:pointer;line-height:1.45}
+.scout-adv:hover{border-color:#c9a227}
+.scout-adv.on{background:linear-gradient(180deg,#e3c04a,#b8912a);color:#141414;border-color:#c9a227}
+.scout-adv b{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid #3a3a44;border-radius:999px;padding:5px 12px;background:rgba(10,14,24,.85);font-size:13px;font-weight:700}
+.plano-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plano-grid label{font-weight:700;color:#d8c690}
+.plano-grid textarea{width:100%;min-height:76px;margin-top:6px;background:#141419;color:#ece9e2;
+ border:1px solid #3a3a44;border-radius:10px;padding:11px 14px;font-size:15px}
+#apresentacaoSlides{display:none;position:fixed;inset:0;z-index:130;background:#050508;color:#ece9e2;padding:34px 6vw}
+#slideAtual{max-width:1180px;margin:0 auto;min-height:72vh;background:linear-gradient(160deg,rgba(26,26,34,.98),rgba(8,10,16,.98));
+ border:1px solid #c9a227;border-radius:22px;padding:38px 46px;line-height:1.65}
+#slideAtual h1{font-size:42px;letter-spacing:1px;color:#f4f1e8;margin-bottom:16px}
+#slideAtual h2{color:#d8c690;margin:18px 0 8px}
+#slideAtual img.grafico-slide{width:100%;max-height:52vh;object-fit:contain;background:#0d1220;border-radius:14px;margin-top:14px}
+#slideAtual .kpis{margin-top:20px}
+.slides-nav{max-width:1180px;margin:16px auto 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:900px){.scout-layout,.plano-grid{grid-template-columns:1fr}.grade-graficos{grid-template-columns:1fr}
+ #slideAtual{padding:24px}#slideAtual h1{font-size:30px}}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v50</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v51</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -254,6 +293,61 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   </div>
  </div>
 </section>
+
+<section class="aba" id="aba-scout">
+ <h1>🔎 Scout dos adversários</h1>
+ <p style="color:#b8b4a8;margin:8px 0 4px;line-height:1.6">Página por time adversário, montada só com os scrims salvos neste PC: vídeos, drafts, padrões por contagem real, o que funcionou/custou, melhores drafts contra ele e plano de jogo editável. Sem scrim salvo, não inventamos padrão.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+  <input id="novoAdversarioScout" maxlength="60" placeholder="Adicionar adversário ao scout...">
+  <button class="filtros-btn" onclick="adicionarAdversarioScout()">➕ Adicionar adversário</button>
+  <button class="filtros-btn" onclick="abrir('relatorios')">📊 Ver relatórios e gráficos</button>
+ </div>
+ <div class="scout-layout">
+  <div class="secao-salvos" style="margin:0">
+   <h2>ADVERSÁRIOS</h2>
+   <div id="listaScout" class="scout-lista"></div>
+  </div>
+  <div id="detalheScout"></div>
+ </div>
+</section>
+<section class="aba" id="aba-relatorios">
+ <h1>📊 Relatórios</h1>
+ <p style="color:#b8b4a8;margin:8px 0 4px;line-height:1.6">Gráficos, tabelas e slides gerados das informações coletadas nos scrims salvos. Win rate só conta jogos com resultado registrado; sem dados, o relatório mostra o vazio em vez de inventar número.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+  <label style="font-weight:700;color:#d8c690">Adversário:
+   <select id="filtroRelatorioAdv" onchange="definirFiltroRelatorio(this.value)"
+    style="padding:10px 12px;border-radius:10px;background:#141419;color:#ece9e2;border:1px solid #3a3a44;font-size:15px;font-weight:700">
+    <option value="todos">Todos os adversários</option></select></label>
+  <button class="filtros-btn" onclick="exportarRelatorioPNG()">🖼 Exportar relatório em PNG</button>
+  <button class="filtros-btn" onclick="abrirSlidesRelatorio()">🎞 Apresentar slides</button>
+  <button class="filtros-btn" onclick="baixarSlidesRelatorio()">⬇ Baixar slides (HTML)</button>
+ </div>
+ <div id="relatorioResumo"></div>
+ <div class="grade-graficos">
+  <div class="grafico-card"><h2>Vitórias e derrotas por adversário</h2>
+   <p>Contagem real dos scrims salvos, separando jogos sem resultado.</p>
+   <canvas id="graficoAdv" width="720" height="380"></canvas></div>
+  <div class="grafico-card"><h2>Heróis mais pickados</h2>
+   <p>Top 10 somando nossos picks e picks do adversário, identificados por lado.</p>
+   <canvas id="graficoPicks" width="720" height="380"></canvas></div>
+  <div class="grafico-card"><h2>Heróis mais banidos</h2>
+   <p>Top 10 somando bans feitos por nós e bans feitos pelo adversário.</p>
+   <canvas id="graficoBans" width="720" height="380"></canvas></div>
+  <div class="grafico-card"><h2>Win rate dos nossos heróis</h2>
+   <p>Só jogos com vitória/derrota registrada e herói pickado por nós. O “n” é o nº de jogos decididos.</p>
+   <canvas id="graficoWinrate" width="720" height="380"></canvas></div>
+  <div class="grafico-card"><h2>Evolução por data</h2>
+   <p>Win rate acumulado após cada jogo com resultado, na ordem das datas dos scrims.</p>
+   <canvas id="graficoEvolucao" width="720" height="380"></canvas></div>
+  <div class="grafico-card"><h2>Leitura rápida dos dados</h2>
+   <p>Frases montadas só das contagens acima, para usar no plano de jogo.</p>
+   <div id="relatorioLeitura" style="line-height:1.7"></div></div>
+ </div>
+ <div class="secao-salvos" style="margin-top:16px"><h2>📋 DADOS POR ADVERSÁRIO</h2><div id="tabelaAdversarios"></div></div>
+ <div class="secao-salvos"><h2>⭐ NOSSOS HERÓIS NOS SCRIMS</h2><div id="tabelaHeroisNossos"></div></div>
+ <div class="secao-salvos"><h2>🎯 HERÓIS DO ADVERSÁRIO NOS SCRIMS</h2><div id="tabelaHeroisAdv"></div></div>
+ <div class="secao-salvos"><h2>⚔ SCRIMS DO RELATÓRIO</h2><div id="tabelaScrimsRelatorio"></div></div>
+</section>
 <section class="aba" id="aba-salvos">
  <h1>Informações salvas</h1>
  <p style="color:#b8b4a8;margin:8px 0 18px">Scrims, pool dos jogadores e backup ficam salvos neste PC (neste navegador) e funcionam offline. Use o backup para guardar uma cópia fora daqui.</p>
@@ -311,6 +405,20 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
   <button class="filtros-btn" onclick="fecharPainelScrim()">Cancelar</button>
  </div>
 </div>
+
+<div id="apresentacaoSlides">
+ <div id="slideAtual"></div>
+ <div class="slides-nav">
+  <button class="filtros-btn" onclick="mudarSlide(-1)">⬅ Anterior</button>
+  <b id="contadorSlide"></b>
+  <span style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="filtros-btn" onclick="baixarSlidesRelatorio()">⬇ Baixar slides (HTML)</button>
+   <button class="filtros-btn" onclick="fecharSlidesRelatorio()">Fechar ✕</button>
+   <button class="filtros-btn" onclick="mudarSlide(1)">Próximo ➡</button>
+  </span>
+ </div>
+ <p style="text-align:center;color:#b8b4a8;margin-top:10px">Use as setas do teclado para navegar. O HTML baixado abre offline e pode ser impresso em PDF pelo navegador.</p>
+</div>
 <section class="aba" id="aba-ajuda">
  <h1>Ajuda</h1><br>
  <div class="resumo">1. Abra o emulador/OBS como sempre.<br>
@@ -318,7 +426,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  3. Jogue o treino normalmente.<br>
  4. Ao terminar, PARAR E SALVAR.<br>
  5. No painel MLBB, importe captures/events.json.<br><br>
- Draft com IA, macro, VOD e relatórios completos vivem no painel MLBB Análise de Treinos.</div>
+ Na aba Scout ficam os adversários com vídeos, padrões e plano de jogo. Na aba Relatórios, os scrims salvos viram gráficos, tabelas, PNG e slides.</div>
 </section>
 </main>
 <div id="caixaHerois" style="display:none;position:fixed;inset:40px;background:#0d1220;border:2px solid #c9a227;border-radius:18px;z-index:99;padding:18px;overflow:auto">
@@ -329,17 +437,20 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div id="gradeMapa" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px"></div></div>
 <div id="infoHeroi"></div>
 <script>
-const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["salvos","Salvos"],["ajuda","Ajuda"]];
+const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["scout","Scout"],["relatorios","Relatórios"],["salvos","Salvos"],["ajuda","Ajuda"]];
 const nav=document.getElementById('nav');
 ABAS.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;b.id='nav-'+id;
  b.onclick=()=>abrir(id);nav.appendChild(b)});
 function abrir(id){document.querySelectorAll('.aba').forEach(a=>a.classList.remove('on'));
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
  document.getElementById('aba-'+id).classList.add('on');document.getElementById('nav-'+id).classList.add('on');
- if(id==='salvos')salvos(); if(id==='captura')status();}
+ if(id==='salvos')salvos(); if(id==='captura')status();
+ if(id==='scout')renderScout(); if(id==='relatorios')renderRelatorios();}
 const CARDS=[["DRAFT","Todos os heróis com foto, por função. Meu time, inimigo e bans salvos.","draft"],
 ["MAPA","Mapa do jogo com Turtle, Lord e rotas. Pontos de atenção salvos.","mapa"],
 ["CAPTURA","Eventos automáticos da tela: first blood, torres, Turtle e Lord.","captura"],
+["SCOUT","Adversários com vídeos, padrões dos scrims e plano de jogo.","scout"],
+["RELATÓRIOS","Gráficos, tabelas, PNG e slides a partir dos scrims salvos.","relatorios"],
 ["SALVOS","Capturas, draft e informações guardadas neste aplicativo.","salvos"],
 ["AJUDA","Passo a passo de uso, sem terminal e sem complicação.","ajuda"]];
 CARDS.forEach(([t,d,dest])=>{const c=document.createElement('div');c.className='card';
@@ -1237,10 +1348,15 @@ function confirmarSalvarScrim(){
   funcionou:document.getElementById('scrimFuncionou').value.trim(),
   custou:document.getElementById('scrimCustou').value.trim()};
  if(scrimEditandoId){const sc=scrims.find(x=>x.id===scrimEditandoId);
-  if(sc)Object.assign(sc,campos)}
+  if(sc){const chaveAntiga=chaveAdversario(sc.adversario),chaveNova=chaveAdversario(campos.adversario);
+   Object.assign(sc,campos);
+   if(chaveAntiga!==chaveNova&&planosScout[chaveAntiga]&&!planosScout[chaveNova]){
+    planosScout[chaveNova]=Object.assign({},planosScout[chaveAntiga],{nome:campos.adversario});
+    delete planosScout[chaveAntiga];salvarPlanosScout();
+    if(scoutSelecionado===chaveAntiga){scoutSelecionado=chaveNova;gravarTexto('scoutSelecionado',chaveNova)}}}}
  else scrims.unshift(Object.assign({id:novoId(),criadoEm:new Date().toISOString()},
   campos,snapshotDraftScrim()));
- const salvou=salvarScrims();fecharPainelScrim();renderScrims();
+ const salvou=salvarScrims();fecharPainelScrim();renderScrims();renderScout();renderRelatorios();
  if(salvou)alert('Scrim contra '+adversario+' salva ✓ Veja na aba Salvos.')}
 function picksDoAdversario(sc){
  const lista=sc.ladoNosso==='Red'?sc.draft.aliados:sc.draft.inimigos;
@@ -1358,10 +1474,10 @@ function editarScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
 function duplicarScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
  const copia=JSON.parse(JSON.stringify(sc));copia.id=novoId();
  copia.criadoEm=new Date().toISOString();scrims.unshift(copia);
- salvarScrims();renderScrims()}
+ salvarScrims();renderScrims();renderScout();renderRelatorios()}
 function excluirScrim(id){const sc=scrims.find(x=>x.id===id);if(!sc)return;
  if(!confirm('Excluir a scrim contra '+sc.adversario+' de '+(sc.data||'')+'? Não dá para desfazer.'))return;
- scrims=scrims.filter(x=>x.id!==id);salvarScrims();renderScrims()}
+ scrims=scrims.filter(x=>x.id!==id);salvarScrims();renderScrims();renderScout();renderRelatorios()}
 function renderPool(){
  const dl=document.getElementById('listaHeroisPool');
  if(dl)dl.innerHTML=herois.map(n=>'<option value="'+esc(n)+'">').join('');
@@ -1404,13 +1520,14 @@ function ajustarConforto(i,hi,valor){
  poolJogadores[i].herois[hi].conforto=Math.min(5,Math.max(1,parseInt(valor)||3));
  salvarPool();renderPool();resumo();grade()}
 function montarBackup(){
- return{formato:'MLBB-BACKUP',versaoFormato:1,appVersao:50,exportadoEm:new Date().toISOString(),
+ return{formato:'MLBB-BACKUP',versaoFormato:1,appVersao:51,exportadoEm:new Date().toISOString(),
   dados:{scrims:JSON.parse(JSON.stringify(scrims)),
    poolJogadores:JSON.parse(JSON.stringify(poolJogadores)),
    draft:JSON.parse(JSON.stringify(draft)),
    funcoesDraft:JSON.parse(JSON.stringify(funcoesDraft)),
    serie:JSON.parse(JSON.stringify(serie)),
    passoDraft:passoDraft,modoLivre:modoLivre,ladoNossoUnico:ladoNossoUnico,
+   planosScout:JSON.parse(JSON.stringify(planosScout)),
    salvosExistentes:{pontos:JSON.parse(JSON.stringify(pontos)),
     passos:JSON.parse(JSON.stringify(passos)),
     mapaLargura:lerTexto('mapaLargura')||''}}}}
@@ -1487,6 +1604,7 @@ function analisarBackup(texto){
   if(!herois.includes(h.nome))throw new Error('formato')}));
  if(d.ladoNossoUnico!==undefined&&!['Blue','Red'].includes(d.ladoNossoUnico))
   throw new Error('formato');
+ const planosBackup=d.planosScout===undefined?{}:normalizarPlanosScout(d.planosScout,true);
  const se=(d.salvosExistentes&&typeof d.salvosExistentes==='object'&&!Array.isArray(d.salvosExistentes))
   ?d.salvosExistentes:{};
  const largura=parseInt(se.mapaLargura);
@@ -1496,6 +1614,7 @@ function analisarBackup(texto){
   passoDraft:Number.isInteger(d.passoDraft)?Math.min(20,Math.max(0,d.passoDraft)):0,
   modoLivre:!!d.modoLivre,
   ladoNossoUnico:d.ladoNossoUnico||(serieBackup?serieBackup.ladoNosso:'Blue'),
+  planosScout:planosBackup,
   salvosExistentes:{pontos:normalizarPontos(se.pontos),
    passos:Array.isArray(se.passos)?se.passos.filter(p=>typeof p==='string'):[],
    mapaLargura:(largura>=520&&largura<=980)?String(largura):''}}}
@@ -1516,7 +1635,8 @@ function mostrarResumoImportacao(){if(!backupPendente)return;
  const totalPool=b.poolJogadores.reduce((t,j)=>t+j.herois.length,0);
  area.innerHTML='<b>Conteúdo do backup</b>'
   +(b.exportadoEm?' · exportado em '+esc(new Date(b.exportadoEm).toLocaleString('pt-BR')):'')
-  +'<br>'+b.scrims.length+' scrim(s) · '+b.poolJogadores.length+' jogador(es) com '
+  +'<br>'+b.scrims.length+' scrim(s) · '+Object.keys(b.planosScout||{}).length+' plano(s) de scout · '
+  +b.poolJogadores.length+' jogador(es) com '
   +totalPool+' herói(s) no pool · draft '
   +(b.serie&&b.serie.formato?'com série MD'+b.serie.formato+' (placar '
     +b.serie.placarNosso+' x '+b.serie.placarAdv+')':'sem série')
@@ -1530,7 +1650,7 @@ function mostrarResumoImportacao(){if(!backupPendente)return;
 function cancelarImportacao(){backupPendente=null;
  document.getElementById('resumoImportacao').style.display='none';
  mensagemBackup('Importação cancelada. Nada foi alterado.',false)}
-function aplicarEstadoAtual(){salvarScrims();salvarPool();salvarSerie();salvarDraft();
+function aplicarEstadoAtual(){salvarScrims();salvarPool();salvarSerie();salvarDraft();salvarPlanosScout();
  gravarJSON('funcoesDraft',funcoesDraft,'as funções do draft');
  gravarTexto('modoLivreDraft',modoLivre?'1':'0');
  gravarTexto('ladoNossoUnico',ladoNossoUnico);
@@ -1540,7 +1660,7 @@ function aplicarEstadoAtual(){salvarScrims();salvarPool();salvarSerie();salvarDr
  const sel=document.getElementById('formatoSerie');if(sel)delete sel.dataset.escolhendo;
  historicoDraft=[];salvarHistorico();slotLivre=null;pausarTempo();
  tempoRestante=parseInt(document.getElementById('duracaoDraft').value)||48;
- fecharCaixaDraft();resetarBuscaDraft();renderScrims();renderPool();
+ fecharCaixaDraft();resetarBuscaDraft();renderScrims();renderPool();renderScout();renderRelatorios();
  desenharPontos();mostrarPassos();resumo();grade();mostrarTempo()}
 function importarBackup(modoImportacao){if(!backupPendente)return;
  const b=backupPendente;
@@ -1555,6 +1675,9 @@ function importarBackup(modoImportacao){if(!backupPendente)return;
    j.herois.forEach(h=>{
     if(!atual.herois.some(x=>x.nome===h.nome))
      atual.herois.push({nome:h.nome,conforto:h.conforto})})});
+  let planosNovos=0;
+  Object.entries(b.planosScout||{}).forEach(([chave,plano])=>{
+   if(!planosScout[chave]){planosScout[chave]=JSON.parse(JSON.stringify(plano));planosNovos++}});
   const se=b.salvosExistentes||{};
   if(Array.isArray(se.passos))se.passos.forEach(p=>{if(!passos.includes(p))passos.push(p)});
   if(Array.isArray(se.pontos)){
@@ -1563,7 +1686,7 @@ function importarBackup(modoImportacao){if(!backupPendente)return;
     if(!chaves.has(chave)){chaves.add(chave);pontos.push(p)}})}
   backupPendente=null;document.getElementById('resumoImportacao').style.display='none';
   aplicarEstadoAtual();
-  mensagemBackup('Backup mesclado ✓ '+novas+' scrim(s) nova(s) adicionada(s). Draft e série atuais foram mantidos.'
+  mensagemBackup('Backup mesclado ✓ '+novas+' scrim(s) nova(s) e '+planosNovos+' plano(s) de scout adicionado(s). Draft e série atuais foram mantidos.'
    +(jogadoresIgnorados?' '+jogadoresIgnorados+' jogador(es) do pool do backup ('+heroisIgnorados+
      ' herói(s)) foram ignorados porque nome+lane não casaram com o pool atual.':''),false);
   return}
@@ -1576,6 +1699,7 @@ function importarBackup(modoImportacao){if(!backupPendente)return;
  serie=b.serie||seriePadrao();
  ladoNossoUnico=b.ladoNossoUnico==='Red'?'Red':'Blue';
  modoLivre=b.modoLivre;
+ planosScout=JSON.parse(JSON.stringify(b.planosScout||{}));
  const se=b.salvosExistentes||{};
  pontos=Array.isArray(se.pontos)?se.pontos:[];
  passos=Array.isArray(se.passos)?se.passos:[];
@@ -1584,6 +1708,592 @@ function importarBackup(modoImportacao){if(!backupPendente)return;
  backupPendente=null;document.getElementById('resumoImportacao').style.display='none';
  aplicarEstadoAtual();
  mensagemBackup('Backup importado ✓ Tudo foi substituído pelos dados do arquivo.',false)}
+
+
+// --- v51: Scout dos adversarios + Relatorios (graficos/slides) ---
+// Tudo aqui e contagem real dos scrims salvos. Sem scrim, sem numero inventado.
+function chaveAdversario(nome){return normalizar(nome||'')}
+function picksNossosScrim(sc){
+ const lista=sc.ladoNosso==='Red'?sc.draft.inimigos:sc.draft.aliados;
+ return(lista||[]).filter(v=>v&&v!==SEM_ESCOLHA)}
+function bansNossosScrim(sc){
+ const ordem=sc.ladoNosso==='Red'?BAN_ORDEM.Red:BAN_ORDEM.Blue;
+ return ordem.map(i=>(sc.draft.bans||[])[i]).filter(v=>v&&v!==SEM_ESCOLHA)}
+function planoScoutPadrao(nome){return{nome:nome||'',prioridadesBan:'',picksAlvo:'',
+ early:'',objetivos:'',condicaoVitoria:'',observacoes:'',atualizadoEm:''}}
+function normalizarPlanosScout(bruto,estrito){
+ if(!bruto||typeof bruto!=='object'||Array.isArray(bruto)){
+  if(estrito)throw new Error('formato');return{}}
+ const saida={},campos=['prioridadesBan','picksAlvo','early','objetivos','condicaoVitoria','observacoes'];
+ for(const[chave,plano]of Object.entries(bruto)){
+  if(!plano||typeof plano!=='object'||Array.isArray(plano)){
+   if(estrito)throw new Error('formato');continue}
+  const nome=typeof plano.nome==='string'&&plano.nome.trim()?plano.nome.trim().slice(0,60):'';
+  const chaveReal=chaveAdversario(nome||chave);
+  if(!chaveReal){if(estrito)throw new Error('formato');continue}
+  const limpo=planoScoutPadrao(nome||chave);
+  for(const campo of campos){
+   if(plano[campo]!==undefined&&typeof plano[campo]!=='string'&&estrito)
+    throw new Error('formato');
+   limpo[campo]=typeof plano[campo]==='string'?plano[campo].slice(0,5000):''}
+  limpo.atualizadoEm=typeof plano.atualizadoEm==='string'?plano.atualizadoEm.slice(0,40):'';
+  saida[chaveReal]=limpo}
+ return saida}
+let planosScout=normalizarPlanosScout(lerJSON('planosScout',{}),false);
+function salvarPlanosScout(){return gravarJSON('planosScout',planosScout,'os planos de scout')}
+let scoutSelecionado=lerTexto('scoutSelecionado')||'';
+let filtroRelatorioAdv='todos';
+function formatarDataScrim(data){
+ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(data||'');
+ return m?m[3]+'/'+m[2]+'/'+m[1]:(data||'sem data')}
+function pctTexto(vitorias,derrotas){
+ const decididos=vitorias+derrotas;
+ return decididos?(100*vitorias/decididos).toFixed(1).replace('.',',')+'%':'—'}
+function ordenarScrimsPorData(lista){
+ return[...lista].sort((a,b)=>String(a.data||'').localeCompare(String(b.data||''))
+  ||String(a.criadoEm||'').localeCompare(String(b.criadoEm||'')))}
+function agruparAdversarios(lista){
+ const mapa={};
+ (lista||[]).forEach(sc=>{
+  const chave=chaveAdversario(sc.adversario);
+  if(!mapa[chave])mapa[chave]={chave:chave,nome:sc.adversario,scrims:[],jogos:0,
+   vitorias:0,derrotas:0,sem:0,picksDeles:[],bansDeles:[],picksNossos:[],bansNossos:[]};
+  const adv=mapa[chave];
+  adv.scrims.push(sc);adv.jogos++;
+  if(sc.resultado==='vitoria')adv.vitorias++;
+  else if(sc.resultado==='derrota')adv.derrotas++;
+  else adv.sem++;
+  adv.picksDeles.push(...picksDoAdversario(sc));
+  adv.bansDeles.push(...bansDoAdversario(sc));
+  adv.picksNossos.push(...picksNossosScrim(sc));
+  adv.bansNossos.push(...bansNossosScrim(sc))});
+ return Object.values(mapa).sort((a,b)=>b.jogos-a.jogos||a.nome.localeCompare(b.nome))}
+function adversariosScout(){
+ const lista=agruparAdversarios(scrims),chaves=new Set(lista.map(a=>a.chave));
+ Object.entries(planosScout).forEach(([chave,plano])=>{
+  if(!chaves.has(chave))lista.push({chave:chave,nome:plano.nome||chave,scrims:[],jogos:0,
+   vitorias:0,derrotas:0,sem:0,picksDeles:[],bansDeles:[],picksNossos:[],bansNossos:[]})});
+ return lista.sort((a,b)=>b.jogos-a.jogos||a.nome.localeCompare(b.nome))}
+function estatisticasHerois(lista,lado){
+ const mapa={};
+ const pegar=nome=>mapa[nome]||(mapa[nome]={nome:nome,picks:0,bans:0,vitorias:0,derrotas:0,sem:0});
+ (lista||[]).forEach(sc=>{
+  const picks=lado==='nosso'?picksNossosScrim(sc):picksDoAdversario(sc);
+  const bans=lado==='nosso'?bansNossosScrim(sc):bansDoAdversario(sc);
+  picks.forEach(nome=>{const h=pegar(nome);h.picks++;
+   if(sc.resultado==='vitoria')h.vitorias++;
+   else if(sc.resultado==='derrota')h.derrotas++;
+   else h.sem++});
+  bans.forEach(nome=>{pegar(nome).bans++})});
+ return Object.values(mapa).sort((a,b)=>b.picks-a.picks||b.bans-a.bans||a.nome.localeCompare(b.nome))}
+function chipsContagem(itens,limite){
+ const top=contagemRepetidos(itens).slice(0,limite||8);
+ return top.length?'<div class="chips">'+top.map(([nome,total])=>
+  '<span class="chip">'+esc(nome)+' · '+total+'x</span>').join('')+'</div>'
+  :'<p style="color:#b8b4a8">Sem registro nos scrims salvos.</p>'}
+function kpisHTML(itens){
+ return '<div class="kpis">'+itens.map(([valor,rotulo])=>
+  '<div class="kpi"><b>'+esc(valor)+'</b><span>'+esc(rotulo)+'</span></div>').join('')+'</div>'}
+function selecionarScout(chave){
+ scoutSelecionado=chave;gravarTexto('scoutSelecionado',chave);renderScout()}
+function adicionarAdversarioScout(){
+ const campo=document.getElementById('novoAdversarioScout');
+ const nome=(campo?campo.value:'').trim().slice(0,60),chave=chaveAdversario(nome);
+ if(!nome||!chave){alert('Escreva o nome do adversário para adicionar ao scout.');return}
+ if(!planosScout[chave]){planosScout[chave]=planoScoutPadrao(nome);salvarPlanosScout()}
+ if(campo)campo.value='';
+ selecionarScout(chave)}
+function renderScout(){
+ const listaEl=document.getElementById('listaScout'),detalhe=document.getElementById('detalheScout');
+ if(!listaEl||!detalhe)return;
+ const adversarios=adversariosScout();
+ if(!adversarios.length){
+  listaEl.innerHTML='<p style="color:#b8b4a8;line-height:1.6">Nenhum adversário ainda.</p>';
+  detalhe.innerHTML='<div class="estado-vazio"><b>Scout vazio por enquanto.</b><br>'
+   +'Salve um scrim na aba Draft (botão “Salvar como scrim”, com adversário, resultado e vídeo) '
+   +'ou adicione um adversário acima para começar o plano de jogo. '
+   +'Os padrões, gráficos e melhores drafts aparecem a partir dos scrims reais salvos.</div>';
+  return}
+ if(!adversarios.some(a=>a.chave===scoutSelecionado))scoutSelecionado=adversarios[0].chave;
+ listaEl.innerHTML=adversarios.map(adv=>
+  '<button class="scout-adv'+(adv.chave===scoutSelecionado?' on':'')+'" onclick="selecionarScout(\''+adv.chave+'\')">'
+  +'<b>'+esc(adv.nome)+'</b><br>'+adv.jogos+' scrim(s) · '+adv.vitorias+'V · '+adv.derrotas+'D'
+  +(adv.sem?' · '+adv.sem+' sem resultado':'')
+  +'<br>Win rate: '+pctTexto(adv.vitorias,adv.derrotas)+'</button>').join('');
+ const adv=adversarios.find(a=>a.chave===scoutSelecionado);
+ const plano=planosScout[adv.chave]||planoScoutPadrao(adv.nome);
+ const vitorias=adv.scrims.filter(sc=>sc.resultado==='vitoria');
+ const videos=adv.scrims.filter(sc=>urlVideoSegura(sc.video));
+ const funcionou=adv.scrims.filter(sc=>sc.funcionou);
+ const custou=adv.scrims.filter(sc=>sc.custou);
+ const campoPlano=(id,rotulo,valor,placeholder)=>
+  '<label>'+rotulo+'<textarea id="'+id+'" placeholder="'+esc(placeholder)+'">'+esc(valor||'')+'</textarea></label>';
+ detalhe.innerHTML=
+  '<div class="secao-salvos" style="margin:0"><h2>🎯 '+esc(adv.nome.toUpperCase())+'</h2>'
+  +kpisHTML([[adv.jogos,'scrims salvos'],[adv.vitorias,'vitórias'],[adv.derrotas,'derrotas'],
+    [pctTexto(adv.vitorias,adv.derrotas),'win rate (jogos decididos)'],[videos.length,'vídeos linkados']])
+  +(adv.jogos?'':'<div class="estado-vazio">Ainda não há scrim salvo contra este adversário. '
+    +'O plano abaixo já pode ser montado; padrões e melhores drafts só aparecem com scrims reais.</div>')
+  +'<h3 style="color:#ff5a5a;margin-top:16px">Picks mais repetidos deles</h3>'+chipsContagem(adv.picksDeles,10)
+  +'<h3 style="color:#ff5a5a;margin-top:16px">Bans mais repetidos deles</h3>'+chipsContagem(adv.bansDeles,10)
+  +'<h3 style="color:#4da3ff;margin-top:16px">Nossos picks contra eles</h3>'+chipsContagem(adv.picksNossos,10)
+  +'<h3 style="color:#4da3ff;margin-top:16px">Nossos bans contra eles</h3>'+chipsContagem(adv.bansNossos,10)
+  +'<h3 style="color:#d8c690;margin-top:20px">🏆 Melhores drafts contra eles (drafts das vitórias)</h3>'
+  +(vitorias.length?vitorias.map(sc=>
+    '<div class="scrim-item"><b>'+esc(formatarDataScrim(sc.data))+'</b> · 🏆 Vitória'
+    +'<br><span style="color:#4da3ff">Nosso draft:</span> '+esc(picksNossosScrim(sc).join(', ')||'—')
+    +'<br><span style="color:#ff5a5a">Draft deles:</span> '+esc(picksDoAdversario(sc).join(', ')||'—')
+    +'<br>Nossos bans: '+esc(bansNossosScrim(sc).join(', ')||'—')
+    +(sc.funcionou?'<br>✅ '+esc(sc.funcionou):'')
+    +(urlVideoSegura(sc.video)?'<br>🎬 <a href="'+esc(urlVideoSegura(sc.video))+'" target="_blank" rel="noopener" style="color:#d8c690">Vídeo do treino</a>':'')
+    +'<div style="margin-top:10px"><button class="filtros-btn" onclick="carregarScrimNoDraft(\''+sc.id+'\')">↩ Carregar no Draft</button></div></div>').join('')
+   :'<p style="color:#b8b4a8;line-height:1.6">Nenhuma vitória registrada contra eles ainda, então não há “melhor draft” para mostrar sem inventar.</p>')
+  +'<h3 style="color:#2ecc71;margin-top:20px">✅ O que funcionou</h3>'
+  +(funcionou.length?funcionou.map(sc=>'<div class="scrim-item"><b>'+esc(formatarDataScrim(sc.data))
+    +'</b> · '+rotuloResultado(sc.resultado)+'<br>'+esc(sc.funcionou)+'</div>').join('')
+   :'<p style="color:#b8b4a8">Nada anotado ainda nos scrims.</p>')
+  +'<h3 style="color:#ff8a8a;margin-top:20px">⚠ O que custou</h3>'
+  +(custou.length?custou.map(sc=>'<div class="scrim-item"><b>'+esc(formatarDataScrim(sc.data))
+    +'</b> · '+rotuloResultado(sc.resultado)+'<br>'+esc(sc.custou)+'</div>').join('')
+   :'<p style="color:#b8b4a8">Nada anotado ainda nos scrims.</p>')
+  +'<h3 style="color:#d8c690;margin-top:20px">🎬 Vídeos dos treinos</h3>'
+  +(videos.length?videos.map(sc=>'<div class="scrim-item"><b>'+esc(formatarDataScrim(sc.data))
+    +'</b> · '+rotuloResultado(sc.resultado)+' · <a href="'+esc(urlVideoSegura(sc.video))
+    +'" target="_blank" rel="noopener" style="color:#d8c690">Abrir vídeo</a></div>').join('')
+   :'<p style="color:#b8b4a8">Nenhum vídeo linkado nos scrims deste adversário.</p>')
+  +'<h3 style="color:#d8c690;margin-top:20px">⚔ Histórico de scrims</h3>'
+  +(adv.scrims.length?ordenarScrimsPorData(adv.scrims).slice().reverse().map(sc=>
+    '<div class="scrim-item"><b>'+esc(formatarDataScrim(sc.data))+'</b> · '+rotuloResultado(sc.resultado)
+    +'<br><span style="color:#4da3ff">Nós:</span> '+esc(picksNossosScrim(sc).join(', ')||'—')
+    +'<br><span style="color:#ff5a5a">Eles:</span> '+esc(picksDoAdversario(sc).join(', ')||'—')
+    +(sc.notas?'<br>📝 '+esc(sc.notas):'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    +'<button class="filtros-btn" onclick="carregarScrimNoDraft(\''+sc.id+'\')">↩ Carregar no Draft</button>'
+    +'<button class="filtros-btn" onclick="editarScrim(\''+sc.id+'\')">✏ Editar</button></div></div>').join('')
+   :'<p style="color:#b8b4a8">Sem scrims salvos contra eles.</p>')
+  +'</div>'
+  +'<div class="secao-salvos" style="margin-top:16px"><h2>🗺 PLANO DE JOGO · '+esc(adv.nome.toUpperCase())+'</h2>'
+  +'<p style="color:#b8b4a8;line-height:1.6">Editável e salvo neste PC. O rascunho automático só usa contagens e anotações dos scrims salvos.</p>'
+  +'<div class="plano-grid" style="margin-top:12px">'
+  +campoPlano('planoPrioridadesBan','Prioridades de ban',plano.prioridadesBan,'Heróis para banir e por quê')
+  +campoPlano('planoPicksAlvo','Picks alvo',plano.picksAlvo,'Nossos picks prioritários contra eles')
+  +campoPlano('planoEarly','Plano early game',plano.early,'Rotas, invasão, primeira Turtle...')
+  +campoPlano('planoObjetivos','Objetivos',plano.objetivos,'Turtle, Lord, torres, timing...')
+  +campoPlano('planoCondicaoVitoria','Condição de vitória',plano.condicaoVitoria,'Como a gente ganha esse jogo')
+  +campoPlano('planoObservacoes','Observações',plano.observacoes,'Padrões, jogadores, cuidados...')
+  +'</div>'
+  +(plano.atualizadoEm?'<p style="color:#b8b4a8;margin-top:10px">Última atualização: '
+    +esc(new Date(plano.atualizadoEm).toLocaleString('pt-BR'))+'</p>':'')
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'
+  +'<button class="big" style="font-size:16px;padding:14px 28px" onclick="salvarPlanoScout()">💾 Salvar plano</button>'
+  +'<button class="filtros-btn" onclick="gerarRascunhoPlanoScout()">📝 Gerar rascunho dos dados</button>'
+  +'<button class="filtros-btn" onclick="apagarPlanoScout()">🗑 Apagar plano</button>'
+  +'</div></div>'}
+function lerPlanoDaTela(nome){
+ const valor=id=>{const el=document.getElementById(id);return el?el.value.trim().slice(0,5000):''};
+ return{nome:nome,prioridadesBan:valor('planoPrioridadesBan'),picksAlvo:valor('planoPicksAlvo'),
+  early:valor('planoEarly'),objetivos:valor('planoObjetivos'),
+  condicaoVitoria:valor('planoCondicaoVitoria'),observacoes:valor('planoObservacoes'),
+  atualizadoEm:new Date().toISOString()}}
+function salvarPlanoScout(){
+ const adv=adversariosScout().find(a=>a.chave===scoutSelecionado);if(!adv)return;
+ planosScout[adv.chave]=lerPlanoDaTela(adv.nome);
+ if(salvarPlanosScout()){renderScout();alert('Plano de jogo contra '+adv.nome+' salvo ✓')}}
+function apagarPlanoScout(){
+ const adv=adversariosScout().find(a=>a.chave===scoutSelecionado);if(!adv)return;
+ if(!confirm('Apagar o plano de jogo contra '+adv.nome+'? Os scrims salvos não são apagados.'))return;
+ delete planosScout[adv.chave];salvarPlanosScout();renderScout()}
+function gerarRascunhoPlanoScout(){
+ const adv=adversariosScout().find(a=>a.chave===scoutSelecionado);if(!adv)return;
+ if(!adv.jogos){alert('Ainda não há scrim salvo contra '+adv.nome+', então não há dado para gerar rascunho sem inventar.');return}
+ const atual=lerPlanoDaTela(adv.nome);
+ const temTexto=['prioridadesBan','picksAlvo','early','objetivos','condicaoVitoria','observacoes']
+  .some(campo=>atual[campo]);
+ if(temTexto&&!confirm('Gerar o rascunho vai substituir o texto atual do plano na tela. Continuar?'))return;
+ const top=itens=>contagemRepetidos(itens).slice(0,5)
+  .map(([nome,total])=>nome+' ('+total+'x)').join(', ');
+ const vitorias=adv.scrims.filter(sc=>sc.resultado==='vitoria');
+ const draftsVitoria=vitorias.map(sc=>formatarDataScrim(sc.data)+': '
+  +(picksNossosScrim(sc).join(', ')||'sem picks registrados')).join('\n');
+ const funcionou=adv.scrims.filter(sc=>sc.funcionou).map(sc=>sc.funcionou).join('\n');
+ const custou=adv.scrims.filter(sc=>sc.custou).map(sc=>sc.custou).join('\n');
+ const plano={nome:adv.nome,
+  prioridadesBan:'Picks mais repetidos deles em '+adv.jogos+' scrim(s): '+(top(adv.picksDeles)||'sem registro')
+   +'.\nBans que eles mais fazem: '+(top(adv.bansDeles)||'sem registro')+'.',
+  picksAlvo:'Nossos picks mais usados contra eles: '+(top(adv.picksNossos)||'sem registro')
+   +'.\nDrafts das vitórias:\n'+(draftsVitoria||'nenhuma vitória registrada ainda.'),
+  early:funcionou?'O que funcionou nos scrims:\n'+funcionou:'Sem anotação do que funcionou ainda.',
+  objetivos:'Completar com os timings observados nos vídeos linkados no scout.',
+  condicaoVitoria:'Resultado até aqui: '+adv.vitorias+'V · '+adv.derrotas+'D'
+   +(adv.sem?' · '+adv.sem+' sem resultado':'')+' · win rate '+pctTexto(adv.vitorias,adv.derrotas)+'.',
+  observacoes:custou?'O que custou nos scrims:\n'+custou:'Sem anotação do que custou ainda.',
+  atualizadoEm:new Date().toISOString()};
+ planosScout[adv.chave]=plano;salvarPlanosScout();renderScout();
+ alert('Rascunho gerado só dos dados salvos ✓ Revise e ajuste antes do jogo.')}
+function scrimsRelatorio(){
+ return filtroRelatorioAdv==='todos'?scrims
+  :scrims.filter(sc=>chaveAdversario(sc.adversario)===filtroRelatorioAdv)}
+function definirFiltroRelatorio(valor){
+ filtroRelatorioAdv=valor||'todos';renderRelatorios()}
+function prepararCanvasRelatorio(id){
+ const cv=document.getElementById(id);if(!cv)return null;
+ const largura=720,altura=380,dpr=(typeof window!=='undefined'&&window.devicePixelRatio)||1;
+ cv.width=largura*dpr;cv.height=altura*dpr;
+ const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#0d1220';ctx.fillRect(0,0,largura,altura);
+ ctx.font='700 15px Segoe UI, system-ui, sans-serif';ctx.textBaseline='middle';
+ return{cv:cv,ctx:ctx,largura:largura,altura:altura}}
+function canvasSemDados(id,mensagem){
+ const base=prepararCanvasRelatorio(id);if(!base)return;
+ base.ctx.fillStyle='#b8b4a8';base.ctx.font='700 18px Segoe UI, system-ui, sans-serif';
+ base.ctx.textAlign='center';
+ base.ctx.fillText(mensagem||'Sem dados salvos ainda.',base.largura/2,base.altura/2-12);
+ base.ctx.font='400 14px Segoe UI, system-ui, sans-serif';
+ base.ctx.fillText('Salve scrims com adversário e resultado para gerar este gráfico.',
+  base.largura/2,base.altura/2+20);base.ctx.textAlign='left'}
+function desenharBarrasRelatorio(id,itens,opcoes){
+ opcoes=opcoes||{};
+ const lista=(itens||[]).filter(item=>item&&isFinite(item.valor)).slice(0,10);
+ if(!lista.length){canvasSemDados(id,opcoes.vazio);return}
+ const base=prepararCanvasRelatorio(id);if(!base)return;
+ const ctx=base.ctx,maximo=opcoes.maximo||Math.max(...lista.map(i=>i.valor),1);
+ const esquerda=190,direita=76,topo=24,rodape=18;
+ const areaLargura=base.largura-esquerda-direita;
+ const passo=(base.altura-topo-rodape)/lista.length;
+ const alturaBarra=Math.min(28,passo*0.62);
+ ctx.strokeStyle='#22345e';ctx.lineWidth=1;
+ [0,0.25,0.5,0.75,1].forEach(fracao=>{
+  const x=esquerda+areaLargura*fracao;
+  ctx.beginPath();ctx.moveTo(x,topo-8);ctx.lineTo(x,base.altura-rodape+4);ctx.stroke()});
+ lista.forEach((item,i)=>{
+  const y=topo+passo*i+passo/2;
+  ctx.fillStyle='#ece9e2';ctx.textAlign='right';
+  const rotulo=item.rotulo.length>24?item.rotulo.slice(0,23)+'…':item.rotulo;
+  ctx.fillText(rotulo,esquerda-12,y);
+  ctx.fillStyle='#1a2440';ctx.fillRect(esquerda,y-alturaBarra/2,areaLargura,alturaBarra);
+  ctx.fillStyle=item.cor||'#c9a227';
+  ctx.fillRect(esquerda,y-alturaBarra/2,areaLargura*Math.max(0,Math.min(1,item.valor/maximo)),alturaBarra);
+  ctx.fillStyle='#f4f1e8';ctx.textAlign='left';
+  ctx.fillText(item.detalhe||String(item.valor),esquerda+areaLargura+10,y)});
+ ctx.textAlign='left'}
+function desenharEmpilhadasRelatorio(id,itens){
+ const lista=(itens||[]).slice(0,10);
+ if(!lista.length||!lista.some(i=>i.vitorias+i.derrotas+i.sem>0)){
+  canvasSemDados(id,'Sem scrims salvos para comparar adversários.');return}
+ const base=prepararCanvasRelatorio(id);if(!base)return;
+ const ctx=base.ctx,maximo=Math.max(...lista.map(i=>i.vitorias+i.derrotas+i.sem),1);
+ const esquerda=170,direita=92,topo=42,rodape=18;
+ const areaLargura=base.largura-esquerda-direita;
+ const passo=(base.altura-topo-rodape)/lista.length;
+ const alturaBarra=Math.min(30,passo*0.62);
+ [['Vitórias','#2ecc71',0],['Derrotas','#ff5a5a',118],['Sem resultado','#8b93a7',236]]
+  .forEach(([rotulo,cor,desloc])=>{
+   ctx.fillStyle=cor;ctx.fillRect(esquerda+desloc,14,16,12);
+   ctx.fillStyle='#ece9e2';ctx.textAlign='left';ctx.fillText(rotulo,esquerda+desloc+22,21)});
+ lista.forEach((item,i)=>{
+  const y=topo+passo*i+passo/2;
+  ctx.fillStyle='#ece9e2';ctx.textAlign='right';
+  const rotulo=item.rotulo.length>20?item.rotulo.slice(0,19)+'…':item.rotulo;
+  ctx.fillText(rotulo,esquerda-12,y);
+  let x=esquerda;
+  [[item.vitorias,'#2ecc71'],[item.derrotas,'#ff5a5a'],[item.sem,'#8b93a7']]
+   .forEach(([valor,cor])=>{
+    if(!valor)return;
+    const largura=areaLargura*valor/maximo;
+    ctx.fillStyle=cor;ctx.fillRect(x,y-alturaBarra/2,largura,alturaBarra);
+    if(largura>24){ctx.fillStyle='#0b0d13';ctx.textAlign='center';ctx.fillText(String(valor),x+largura/2,y)}
+    x+=largura});
+  ctx.fillStyle='#f4f1e8';ctx.textAlign='left';
+  ctx.fillText(item.detalhe||'',esquerda+areaLargura+10,y)});
+ ctx.textAlign='left'}
+function desenharEvolucaoRelatorio(id,pontos){
+ const lista=(pontos||[]).filter(p=>isFinite(p.valor));
+ if(!lista.length){canvasSemDados(id,'Sem jogo com resultado para mostrar evolução.');return}
+ const base=prepararCanvasRelatorio(id);if(!base)return;
+ const ctx=base.ctx,esquerda=64,direita=34,topo=34,rodape=52;
+ const areaLargura=base.largura-esquerda-direita,areaAltura=base.altura-topo-rodape;
+ ctx.strokeStyle='#22345e';ctx.fillStyle='#b8b4a8';ctx.lineWidth=1;
+ [0,50,100].forEach(valor=>{
+  const y=topo+areaAltura*(1-valor/100);
+  ctx.beginPath();ctx.moveTo(esquerda,y);ctx.lineTo(esquerda+areaLargura,y);ctx.stroke();
+  ctx.textAlign='right';ctx.fillText(valor+'%',esquerda-10,y)});
+ const xy=lista.map((p,i)=>[
+  esquerda+(lista.length===1?areaLargura/2:areaLargura*i/(lista.length-1)),
+  topo+areaAltura*(1-Math.max(0,Math.min(100,p.valor))/100)]);
+ ctx.strokeStyle='#ffd94d';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();
+ xy.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+ xy.forEach(([x,y],i)=>{
+  ctx.fillStyle=lista[i].vitoria?'#2ecc71':'#ff5a5a';
+  ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#0d1220';ctx.lineWidth=2;ctx.stroke()});
+ const ultimo=lista[lista.length-1],[ux,uy]=xy[xy.length-1];
+ ctx.fillStyle='#f4f1e8';ctx.textAlign='center';
+ ctx.fillText(ultimo.detalhe||'',Math.max(80,Math.min(base.largura-80,ux)),Math.max(18,uy-20));
+ ctx.fillStyle='#b8b4a8';
+ ctx.fillText(lista[0].rotulo,esquerda+36,base.altura-24);
+ if(lista.length>1)ctx.fillText(ultimo.rotulo,esquerda+areaLargura-36,base.altura-24);
+ ctx.textAlign='left'}
+function tabelaHTML(cabecalhos,linhas,vazio){
+ if(!linhas.length)return '<p style="color:#b8b4a8;line-height:1.6">'+esc(vazio)+'</p>';
+ return '<div style="overflow:auto"><table class="tabela-dados"><thead><tr>'
+  +cabecalhos.map((h,i)=>'<th'+(i?' class="num"':'')+'>'+esc(h)+'</th>').join('')
+  +'</tr></thead><tbody>'
+  +linhas.map(linha=>'<tr>'+linha.map((celula,i)=>
+    '<td'+(i?' class="num"':'')+'>'+celula+'</td>').join('')+'</tr>').join('')
+  +'</tbody></table></div>'}
+function dadosRelatorio(){
+ const lista=scrimsRelatorio();
+ const adversarios=agruparAdversarios(lista);
+ const vitorias=lista.filter(sc=>sc.resultado==='vitoria').length;
+ const derrotas=lista.filter(sc=>sc.resultado==='derrota').length;
+ const sem=lista.length-vitorias-derrotas;
+ const nomeFiltro=filtroRelatorioAdv==='todos'?'Todos os adversários'
+  :((adversarios[0]&&adversarios[0].nome)||(planosScout[filtroRelatorioAdv]||{}).nome||'Adversário');
+ return{lista:lista,adversarios:adversarios,vitorias:vitorias,derrotas:derrotas,sem:sem,
+  nomeFiltro:nomeFiltro,
+  heroisNossos:estatisticasHerois(lista,'nosso'),
+  heroisAdv:estatisticasHerois(lista,'adv'),
+  videos:lista.filter(sc=>urlVideoSegura(sc.video)).length}}
+function itensPickBanRelatorio(dados,tipo){
+ const nossos=tipo==='picks'?dados.heroisNossos:dados.heroisNossos;
+ const deles=dados.heroisAdv;
+ const campo=tipo==='picks'?'picks':'bans';
+ return[...nossos.filter(h=>h[campo]>0).map(h=>({rotulo:h.nome+' (nós)',valor:h[campo],
+    cor:'#4da3ff',detalhe:h[campo]+'x'})),
+   ...deles.filter(h=>h[campo]>0).map(h=>({rotulo:h.nome+' (eles)',valor:h[campo],
+    cor:'#ff5a5a',detalhe:h[campo]+'x'}))]
+  .sort((a,b)=>b.valor-a.valor||a.rotulo.localeCompare(b.rotulo)).slice(0,10)}
+function pontosEvolucaoRelatorio(lista){
+ let vitorias=0,derrotas=0;
+ return ordenarScrimsPorData(lista)
+  .filter(sc=>sc.resultado==='vitoria'||sc.resultado==='derrota')
+  .map(sc=>{
+   if(sc.resultado==='vitoria')vitorias++;else derrotas++;
+   const valor=100*vitorias/(vitorias+derrotas);
+   return{rotulo:formatarDataScrim(sc.data),valor:valor,vitoria:sc.resultado==='vitoria',
+    detalhe:valor.toFixed(1).replace('.',',')+'% ('+vitorias+'V · '+derrotas+'D)'}})}
+function leituraRelatorioHTML(dados){
+ if(!dados.lista.length)
+  return '<div class="estado-vazio">Sem scrim salvo neste filtro. Salve scrims com adversário, '
+   +'resultado, vídeo e anotações para o relatório virar dado de verdade.</div>';
+ const linhas=[];
+ linhas.push('Base do relatório: <b>'+dados.lista.length+' scrim(s)</b> · '
+  +dados.vitorias+' vitória(s) · '+dados.derrotas+' derrota(s)'
+  +(dados.sem?' · '+dados.sem+' sem resultado':'')
+  +' · win rate <b>'+pctTexto(dados.vitorias,dados.derrotas)+'</b> nos jogos decididos.');
+ const topPickDeles=contagemRepetidos(dados.adversarios.flatMap(a=>a.picksDeles))[0];
+ if(topPickDeles)linhas.push('Pick mais repetido do adversário: <b>'+esc(topPickDeles[0])
+  +'</b> ('+topPickDeles[1]+'x). É candidato natural a prioridade de ban no plano.');
+ const topBanDeles=contagemRepetidos(dados.adversarios.flatMap(a=>a.bansDeles))[0];
+ if(topBanDeles)linhas.push('Ban mais repetido do adversário: <b>'+esc(topBanDeles[0])
+  +'</b> ('+topBanDeles[1]+'x). Vale preparar plano B para quando ele sair do draft.');
+ const melhorNosso=dados.heroisNossos
+  .filter(h=>h.vitorias+h.derrotas>0)
+  .sort((a,b)=>(b.vitorias/(b.vitorias+b.derrotas))-(a.vitorias/(a.vitorias+a.derrotas))
+   ||b.picks-a.picks)[0];
+ if(melhorNosso)linhas.push('Nosso herói com melhor win rate registrado: <b>'+esc(melhorNosso.nome)
+  +'</b> · '+pctTexto(melhorNosso.vitorias,melhorNosso.derrotas)
+  +' em '+(melhorNosso.vitorias+melhorNosso.derrotas)+' jogo(s) decidido(s).');
+ if(dados.videos<dados.lista.length)
+  linhas.push((dados.lista.length-dados.videos)+' scrim(s) ainda sem vídeo linkado. '
+   +'Linkar o vídeo deixa o scout conferível no dia do jogo.');
+ return linhas.map(linha=>'<p style="margin-bottom:10px">• '+linha+'</p>').join('')}
+function renderRelatorios(){
+ const resumoEl=document.getElementById('relatorioResumo');
+ if(!resumoEl)return;
+ const select=document.getElementById('filtroRelatorioAdv');
+ const todos=agruparAdversarios(scrims);
+ if(select){
+  select.innerHTML='<option value="todos">Todos os adversários</option>'
+   +todos.map(adv=>'<option value="'+adv.chave+'">'+esc(adv.nome)+' ('+adv.jogos+')</option>').join('');
+  if(filtroRelatorioAdv!=='todos'&&!todos.some(a=>a.chave===filtroRelatorioAdv))
+   filtroRelatorioAdv='todos';
+  select.value=filtroRelatorioAdv}
+ const dados=dadosRelatorio();
+ resumoEl.innerHTML=kpisHTML([[dados.lista.length,'scrims no relatório'],
+  [dados.vitorias,'vitórias'],[dados.derrotas,'derrotas'],
+  [pctTexto(dados.vitorias,dados.derrotas),'win rate (decididos)'],
+  [dados.adversarios.length,'adversário(s)'],[dados.videos,'vídeos linkados']])
+  +(dados.lista.length?'':'<div class="estado-vazio"><b>Relatório vazio por enquanto.</b><br>'
+   +'Nenhum scrim salvo neste filtro. Monte o draft, salve como scrim com adversário e resultado, '
+   +'e os gráficos/tabelas/slides passam a sair dos dados reais coletados.</div>');
+ desenharEmpilhadasRelatorio('graficoAdv',dados.adversarios.map(adv=>({
+  rotulo:adv.nome,vitorias:adv.vitorias,derrotas:adv.derrotas,sem:adv.sem,
+  detalhe:adv.jogos+' jogo(s)'})));
+ desenharBarrasRelatorio('graficoPicks',itensPickBanRelatorio(dados,'picks'),
+  {vazio:'Sem pick registrado nos scrims.'});
+ desenharBarrasRelatorio('graficoBans',itensPickBanRelatorio(dados,'bans'),
+  {vazio:'Sem ban registrado nos scrims.'});
+ desenharBarrasRelatorio('graficoWinrate',dados.heroisNossos
+  .filter(h=>h.vitorias+h.derrotas>0)
+  .sort((a,b)=>(b.vitorias/(b.vitorias+b.derrotas))-(a.vitorias/(a.vitorias+a.derrotas))
+   ||b.picks-a.picks)
+  .slice(0,10).map(h=>({rotulo:h.nome,
+   valor:100*h.vitorias/(h.vitorias+h.derrotas),cor:'#2ecc71',
+   detalhe:pctTexto(h.vitorias,h.derrotas)+' · n='+(h.vitorias+h.derrotas)})),{maximo:100,
+   vazio:'Sem jogo decidido com pick nosso registrado.'});
+ desenharEvolucaoRelatorio('graficoEvolucao',pontosEvolucaoRelatorio(dados.lista));
+ const leitura=document.getElementById('relatorioLeitura');
+ if(leitura)leitura.innerHTML=leituraRelatorioHTML(dados);
+ const tabAdv=document.getElementById('tabelaAdversarios');
+ if(tabAdv)tabAdv.innerHTML=tabelaHTML(
+  ['Adversário','Scrims','Vitórias','Derrotas','Sem resultado','Win rate','Pick deles + repetido','Ban deles + repetido'],
+  dados.adversarios.map(adv=>{
+   const pick=contagemRepetidos(adv.picksDeles)[0],ban=contagemRepetidos(adv.bansDeles)[0];
+   return['<b>'+esc(adv.nome)+'</b>',adv.jogos,adv.vitorias,adv.derrotas,adv.sem,
+    pctTexto(adv.vitorias,adv.derrotas),
+    pick?esc(pick[0])+' ('+pick[1]+'x)':'—',ban?esc(ban[0])+' ('+ban[1]+'x)':'—']}),
+  'Nenhum adversário com scrim salvo neste filtro.');
+ const linhaHeroi=h=>['<b>'+esc(h.nome)+'</b>',h.picks,h.bans,h.vitorias,h.derrotas,h.sem,
+  pctTexto(h.vitorias,h.derrotas)];
+ const cabHerois=['Herói','Picks','Bans feitos','Vitórias','Derrotas','Sem resultado','Win rate'];
+ const tabNossos=document.getElementById('tabelaHeroisNossos');
+ if(tabNossos)tabNossos.innerHTML=tabelaHTML(cabHerois,
+  dados.heroisNossos.filter(h=>h.picks||h.bans).slice(0,25).map(linhaHeroi),
+  'Nenhum pick/ban nosso registrado nos scrims deste filtro.');
+ const tabAdvHerois=document.getElementById('tabelaHeroisAdv');
+ if(tabAdvHerois)tabAdvHerois.innerHTML=tabelaHTML(cabHerois,
+  dados.heroisAdv.filter(h=>h.picks||h.bans).slice(0,25).map(linhaHeroi),
+  'Nenhum pick/ban do adversário registrado nos scrims deste filtro.');
+ const tabScrims=document.getElementById('tabelaScrimsRelatorio');
+ if(tabScrims)tabScrims.innerHTML=tabelaHTML(
+  ['Data','Adversário','Resultado','Nosso draft','Draft deles','Vídeo'],
+  ordenarScrimsPorData(dados.lista).slice().reverse().map(sc=>[
+   esc(formatarDataScrim(sc.data)),'<b>'+esc(sc.adversario)+'</b>',esc(rotuloResultado(sc.resultado)),
+   esc(picksNossosScrim(sc).join(', ')||'—'),esc(picksDoAdversario(sc).join(', ')||'—'),
+   urlVideoSegura(sc.video)?'<a href="'+esc(urlVideoSegura(sc.video))
+    +'" target="_blank" rel="noopener" style="color:#d8c690">Abrir</a>':'—']),
+  'Nenhum scrim salvo neste filtro.')}
+function baixarBlobRelatorio(blob,nomeArquivo){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=nomeArquivo;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000)}
+function exportarRelatorioPNG(){
+ renderRelatorios();
+ const dados=dadosRelatorio();
+ if(!dados.lista.length){alert('Sem scrim salvo neste filtro para exportar relatório sem inventar dado.');return}
+ const cv=document.createElement('canvas');cv.width=1600;cv.height=1180;
+ const ctx=cv.getContext('2d');
+ ctx.fillStyle='#050508';ctx.fillRect(0,0,1600,1180);
+ ctx.strokeStyle='#c9a227';ctx.lineWidth=4;ctx.strokeRect(24,24,1552,1132);
+ ctx.fillStyle='#f4f1e8';ctx.font='900 44px Segoe UI, system-ui, sans-serif';
+ ctx.fillText('MLBB · Relatório de scrims',56,82);
+ ctx.font='700 24px Segoe UI, system-ui, sans-serif';ctx.fillStyle='#d8c690';
+ ctx.fillText(dados.nomeFiltro+' · '+dados.lista.length+' scrim(s) · '
+  +dados.vitorias+'V · '+dados.derrotas+'D · win rate '+pctTexto(dados.vitorias,dados.derrotas),56,122);
+ const graficos=[['graficoAdv','Vitórias e derrotas por adversário'],
+  ['graficoPicks','Heróis mais pickados'],['graficoBans','Heróis mais banidos'],
+  ['graficoWinrate','Win rate dos nossos heróis']];
+ graficos.forEach(([id,titulo],i)=>{
+  const origem=document.getElementById(id);if(!origem)return;
+  const x=56+(i%2)*756,y=156+Math.floor(i/2)*452;
+  ctx.fillStyle='#d8c690';ctx.font='800 24px Segoe UI, system-ui, sans-serif';
+  ctx.fillText(titulo,x,y);
+  ctx.drawImage(origem,x,y+18,720,380)});
+ ctx.fillStyle='#b8b4a8';ctx.font='400 20px Segoe UI, system-ui, sans-serif';
+ ctx.fillText('Fonte: scrims salvos neste PC · gerado em '
+  +new Date().toLocaleString('pt-BR')+' · win rate só com jogos decididos.',56,1128);
+ if(cv.toBlob)cv.toBlob(blob=>{if(blob)baixarBlobRelatorio(blob,'mlbb-relatorio-'+hojeISO()+'.png')},'image/png');
+ else{
+  const a=document.createElement('a');a.href=cv.toDataURL('image/png');
+  a.download='mlbb-relatorio-'+hojeISO()+'.png';document.body.appendChild(a);a.click();a.remove()}}
+function imagemGraficoSlide(id){
+ const cv=document.getElementById(id);
+ return cv?'<img class="grafico-slide" src="'+cv.toDataURL('image/png')+'" alt="Gráfico do relatório">':''}
+function gerarSlidesRelatorio(){
+ renderRelatorios();
+ const dados=dadosRelatorio();
+ if(!dados.lista.length)return[{titulo:'Relatório de scrims',
+  corpo:'<div class="estado-vazio">Sem scrim salvo neste filtro. Salve scrims com adversário, '
+   +'resultado e vídeo para gerar slides com dados reais.</div>'}];
+ const topAdv=dados.adversarios.slice(0,6).map(adv=>'<li><b>'+esc(adv.nome)+'</b>: '
+  +adv.jogos+' scrim(s), '+adv.vitorias+'V · '+adv.derrotas+'D · win rate '
+  +pctTexto(adv.vitorias,adv.derrotas)+'</li>').join('');
+ const planos=dados.adversarios.map(adv=>{
+  const plano=planosScout[adv.chave];
+  if(!plano)return '<li><b>'+esc(adv.nome)+'</b>: plano de jogo ainda não preenchido no Scout.</li>';
+  const partes=[['Bans',plano.prioridadesBan],['Picks alvo',plano.picksAlvo],
+   ['Condição de vitória',plano.condicaoVitoria]]
+   .filter(([,texto])=>texto).map(([rotulo,texto])=>rotulo+': '+esc(texto)).join('<br>');
+  return '<li><b>'+esc(adv.nome)+'</b>'+(partes?'<br>'+partes:' — plano iniciado, ainda sem texto.')+'</li>'}).join('');
+ const recentes=ordenarScrimsPorData(dados.lista).slice(-8).reverse().map(sc=>
+  '<li><b>'+esc(formatarDataScrim(sc.data))+'</b> · '+esc(sc.adversario)+' · '
+  +esc(rotuloResultado(sc.resultado))+'<br>Nós: '+esc(picksNossosScrim(sc).join(', ')||'—')
+  +'<br>Eles: '+esc(picksDoAdversario(sc).join(', ')||'—')+'</li>').join('');
+ return[
+  {titulo:'MLBB · Relatório de scrims',
+   corpo:'<p style="font-size:22px;color:#d8c690">'+esc(dados.nomeFiltro)+'</p>'
+    +kpisHTML([[dados.lista.length,'scrims'],[dados.vitorias,'vitórias'],
+     [dados.derrotas,'derrotas'],[pctTexto(dados.vitorias,dados.derrotas),'win rate'],
+     [dados.videos,'vídeos linkados']])
+    +'<p>Fonte: scrims salvos neste PC. Win rate só conta jogos com resultado registrado.</p>'},
+  {titulo:'Vitórias e derrotas por adversário',
+   corpo:'<ul>'+topAdv+'</ul>'+imagemGraficoSlide('graficoAdv')},
+  {titulo:'Heróis mais pickados e banidos',
+   corpo:imagemGraficoSlide('graficoPicks')+imagemGraficoSlide('graficoBans')},
+  {titulo:'Win rate e evolução',
+   corpo:imagemGraficoSlide('graficoWinrate')+imagemGraficoSlide('graficoEvolucao')},
+  {titulo:'Leitura dos dados',corpo:leituraRelatorioHTML(dados)},
+  {titulo:'Plano de jogo por adversário',corpo:'<ul>'+planos+'</ul>'},
+  {titulo:'Scrims recentes do relatório',corpo:'<ul>'+recentes+'</ul>'
+   +'<p style="color:#b8b4a8">Gerado em '+esc(new Date().toLocaleString('pt-BR'))
+   +' a partir dos registros salvos. Sem dado inventado.</p>'}]}
+let slidesRelatorio=[],slideAtualRelatorio=0;
+function mostrarSlideRelatorio(){
+ const area=document.getElementById('slideAtual'),contador=document.getElementById('contadorSlide');
+ if(!area||!slidesRelatorio.length)return;
+ slideAtualRelatorio=Math.max(0,Math.min(slideAtualRelatorio,slidesRelatorio.length-1));
+ const slide=slidesRelatorio[slideAtualRelatorio];
+ area.innerHTML='<h1>'+esc(slide.titulo)+'</h1>'+slide.corpo;
+ if(contador)contador.textContent='Slide '+(slideAtualRelatorio+1)+' de '+slidesRelatorio.length}
+function abrirSlidesRelatorio(){
+ slidesRelatorio=gerarSlidesRelatorio();slideAtualRelatorio=0;
+ document.getElementById('apresentacaoSlides').style.display='block';
+ mostrarSlideRelatorio()}
+function fecharSlidesRelatorio(){
+ document.getElementById('apresentacaoSlides').style.display='none'}
+function mudarSlide(delta){
+ slideAtualRelatorio+=delta;mostrarSlideRelatorio()}
+if(document.addEventListener)document.addEventListener('keydown',e=>{
+ const area=document.getElementById('apresentacaoSlides');
+ if(!area||area.style.display!=='block')return;
+ if(e.key==='ArrowRight'||e.key===' ')mudarSlide(1);
+ else if(e.key==='ArrowLeft')mudarSlide(-1);
+ else if(e.key==='Escape')fecharSlidesRelatorio()});
+function baixarSlidesRelatorio(){
+ const slides=gerarSlidesRelatorio();
+ const secoes=slides.map((slide,i)=>'<section class="slide'+(i===0?' on':'')+'"><h1>'
+  +esc(slide.titulo)+'</h1>'+slide.corpo+'</section>').join('');
+ const html='<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">'
+  +'<title>MLBB · Slides do relatório de scrims</title><style>'
+  +'*{box-sizing:border-box}body{margin:0;background:#050508;color:#ece9e2;'
+  +'font-family:Segoe UI,system-ui,sans-serif;padding:34px 6vw}'
+  +'.slide{display:none;max-width:1180px;margin:0 auto;min-height:76vh;'
+  +'background:linear-gradient(160deg,#1a1a22,#080a10);border:1px solid #c9a227;'
+  +'border-radius:22px;padding:38px 46px;line-height:1.65}.slide.on{display:block}'
+  +'h1{font-size:42px;color:#f4f1e8}.grafico-slide{width:100%;max-height:52vh;'
+  +'object-fit:contain;background:#0d1220;border-radius:14px;margin-top:14px}'
+  +'.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}'
+  +'.kpi{border:1px solid #c9a227;border-radius:14px;padding:14px 16px}'
+  +'.kpi b{display:block;font-size:30px;color:#ffd94d}.kpi span{color:#c9c5ba;font-weight:700}'
+  +'.estado-vazio{border:1px dashed #c9a227;border-radius:14px;padding:20px;line-height:1.7}'
+  +'nav{max-width:1180px;margin:16px auto 0;display:flex;justify-content:space-between;gap:10px}'
+  +'button{padding:10px 20px;border-radius:999px;border:1px solid #3a3a44;background:#141419;'
+  +'color:#ece9e2;font-weight:700;cursor:pointer}'
+  +'@media print{body{padding:0;background:#fff}nav{display:none}'
+  +'.slide{display:block;page-break-after:always;border:0;border-radius:0;min-height:auto}}'
+  +'</style></head><body>'+secoes
+  +'<nav><button onclick="mudar(-1)">⬅ Anterior</button><b id="contador"></b>'
+  +'<button onclick="mudar(1)">Próximo ➡</button></nav>'
+  +'<script>let atual=0;const slides=[...document.querySelectorAll(".slide")];'
+  +'function mostrar(){slides.forEach((s,i)=>s.classList.toggle("on",i===atual));'
+  +'document.getElementById("contador").textContent="Slide "+(atual+1)+" de "+slides.length}'
+  +'function mudar(d){atual=Math.max(0,Math.min(slides.length-1,atual+d));mostrar()}'
+  +'document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")mudar(1);'
+  +'if(e.key==="ArrowLeft")mudar(-1)});mostrar();<\/script></body></html>';
+ baixarBlobRelatorio(new Blob([html],{type:'text/html;charset=utf-8'}),
+  'mlbb-slides-relatorio-'+hojeISO()+'.html')}
+
 
 carregar();desenharPontos();mostrarPassos();renderScrims();renderPool();atualizarUltimoBackup();abrir('inicio');
 </script></body></html>
