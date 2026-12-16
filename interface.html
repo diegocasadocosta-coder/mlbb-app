@@ -142,7 +142,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  #slideAtual{padding:24px}#slideAtual h1{font-size:30px}}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v51</span></div></header>
+<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v52</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -348,6 +348,14 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div class="secao-salvos"><h2>🎯 HERÓIS DO ADVERSÁRIO NOS SCRIMS</h2><div id="tabelaHeroisAdv"></div></div>
  <div class="secao-salvos"><h2>⚔ SCRIMS DO RELATÓRIO</h2><div id="tabelaScrimsRelatorio"></div></div>
 </section>
+<section class="aba" id="aba-meta">
+ <h1>Meta MPL Ásia</h1>
+ <p id="metaFonte" style="color:#b8b4a8;margin:8px 0 14px">Carregando base MPL…</p>
+ <div class="filtros" id="metaLigas"></div>
+ <div id="metaContadores" style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"></div>
+ <div class="resumo" style="overflow:auto"><table id="metaTabela" style="width:100%;border-collapse:collapse"></table></div>
+ <p style="color:#b8b4a8;font-size:13px;margin-top:10px">Presença = (picks + bans) ÷ jogos da liga. Win rate = vitórias ÷ picks. Clique no cabeçalho para ordenar. Herói fora do top 20 da liga não entra na contagem combinada daquela liga.</p>
+</section>
 <section class="aba" id="aba-salvos">
  <h1>Informações salvas</h1>
  <p style="color:#b8b4a8;margin:8px 0 18px">Scrims, pool dos jogadores e backup ficam salvos neste PC (neste navegador) e funcionam offline. Use o backup para guardar uma cópia fora daqui.</p>
@@ -437,7 +445,7 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  <div id="gradeMapa" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px"></div></div>
 <div id="infoHeroi"></div>
 <script>
-const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["scout","Scout"],["relatorios","Relatórios"],["salvos","Salvos"],["ajuda","Ajuda"]];
+const ABAS=[["inicio","Início"],["captura","Captura"],["draft","Draft"],["mapa","Mapa"],["scout","Scout"],["relatorios","Relatórios"],["meta","Meta MPL"],["salvos","Salvos"],["ajuda","Ajuda"]];
 const nav=document.getElementById('nav');
 ABAS.forEach(([id,nome])=>{const b=document.createElement('button');b.textContent=nome;b.id='nav-'+id;
  b.onclick=()=>abrir(id);nav.appendChild(b)});
@@ -445,12 +453,13 @@ function abrir(id){document.querySelectorAll('.aba').forEach(a=>a.classList.remo
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
  document.getElementById('aba-'+id).classList.add('on');document.getElementById('nav-'+id).classList.add('on');
  if(id==='salvos')salvos(); if(id==='captura')status();
- if(id==='scout')renderScout(); if(id==='relatorios')renderRelatorios();}
+ if(id==='scout')renderScout(); if(id==='relatorios')renderRelatorios(); if(id==='meta')renderMeta();}
 const CARDS=[["DRAFT","Todos os heróis com foto, por função. Meu time, inimigo e bans salvos.","draft"],
 ["MAPA","Mapa do jogo com Turtle, Lord e rotas. Pontos de atenção salvos.","mapa"],
 ["CAPTURA","Eventos automáticos da tela: first blood, torres, Turtle e Lord.","captura"],
 ["SCOUT","Adversários com vídeos, padrões dos scrims e plano de jogo.","scout"],
 ["RELATÓRIOS","Gráficos, tabelas, PNG e slides a partir dos scrims salvos.","relatorios"],
+["META MPL ÁSIA","Presença, picks, bans e win rate das MPLs PH, ID e MY Season 18.","meta"],
 ["SALVOS","Capturas, draft e informações guardadas neste aplicativo.","salvos"],
 ["AJUDA","Passo a passo de uso, sem terminal e sem complicação.","ajuda"]];
 CARDS.forEach(([t,d,dest])=>{const c=document.createElement('div');c.className='card';
@@ -717,23 +726,37 @@ document.getElementById('modo-aliados').classList.add('on');
  b.onclick=()=>{funcao=f;document.querySelectorAll('#funcoes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');grade()};
  document.getElementById('funcoes').appendChild(b)});
 const info=document.getElementById('infoHeroi');
-const MPL={Freya:'99% presença · ban ou first pick',Atlas:'93% presença · engage de elite',
-Hirara:'88% presença · jungle mais contestada',Paquito:'85% presença · EXP dominante',
-Marcel:'74% presença · roam de valor',Fanny:'65% presença · respect ban',Nolan:'62% presença',
-Zhuxin:'58% presença',Barats:'67% presença',Uranus:'66% presença',Rafaela:'55% presença · 64% WR na Malásia',
-Selena:'55% presença',Belerick:'58% presença',Esmeralda:'69% presença na Malásia'};
+function dadosMetaHeroi(n){
+ if(!metaMpl)return null;
+ const linhas=[];
+ metaMpl.ligas.forEach(l=>{const h=l.herois.find(x=>x.heroi===n);
+  if(h)linhas.push({liga:l.id,jogos:l.jogos,...h})});
+ if(!linhas.length)return null;
+ const tot=linhas.reduce((a,h)=>({picks:a.picks+h.picks,bans:a.bans+h.bans,
+  vitorias:a.vitorias+h.vitorias,derrotas:a.derrotas+h.derrotas,jogos:a.jogos+h.jogos}),
+  {picks:0,bans:0,vitorias:0,derrotas:0,jogos:0});
+ return {linhas,tot}}
 function mostrarInfo(n,e){const r=(roles[n]||[]).join(' / ')||'—';
+ const d=dadosMetaHeroi(n);
+ let mplHtml;
+ if(d){const pres=(d.tot.picks+d.tot.bans)/d.tot.jogos*100;
+  const wr=d.tot.picks?d.tot.vitorias/d.tot.picks*100:0;
+  mplHtml=`<span class="pc">${pres.toFixed(1)}% presença · ${d.tot.picks} picks · ${d.tot.bans} bans · ${wr.toFixed(1)}% WR</span><br>`+
+   d.linhas.map(h=>`${h.liga}: ${((h.picks+h.bans)/h.jogos*100).toFixed(1)}% (${h.picks}P/${h.bans}B)`).join(' · ')}
+ else mplHtml='<span class="pc">sem dado MPL Ásia na base atual</span>';
  info.innerHTML=`<img src="heroes/${slug(n)}.png" alt="${esc(n)}"><h3>${esc(n.toUpperCase())}</h3>
- <p>Função: <b>${esc(r)}</b></p><p>MPL Ásia PH/ID/MY S18 [A]:<br>
- <span class="pc">${esc(MPL[n]||'sem dado MPL Ásia na base atual')}</span></p>`;
+ <p>Função: <b>${esc(r)}</b></p><p>MPL Ásia PH/ID/MY S18 [A]:<br>${mplHtml}</p>`;
  info.style.display='block';moverInfo(e)}
 function moverInfo(e){info.style.left=Math.min(e.clientX+22,innerWidth-320)+'px';
  info.style.top=Math.max(10,Math.min(e.clientY-40,innerHeight-330))+'px'}
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // Busca sem acento, pontuacao nem espaco: "change" acha Chang'e, "xborg" acha X.Borg.
 const normalizar=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+let metaMpl=null;
 async function carregar(){herois=await(await fetch('heroes.json')).json();
- roles=await(await fetch('hero-roles.json')).json();grade();resumo();mostrarTempo()}
+ roles=await(await fetch('hero-roles.json')).json();
+ try{metaMpl=await(await fetch('meta-mpl.json')).json()}catch(e){metaMpl=null}
+ grade();resumo();mostrarTempo()}
 function grade(){const termo=normalizar(document.getElementById('busca').value);
  const g=document.getElementById('grade');g.innerHTML='';
  const classes=funcao==='Todos'?['Tank','Fighter','Assassin','Mage','Marksman','Support']:[funcao];
@@ -2295,5 +2318,44 @@ function baixarSlidesRelatorio(){
   'mlbb-slides-relatorio-'+hojeISO()+'.html')}
 
 
+let metaLiga='combinado',metaOrdem='presenca';
+function linhasMeta(){
+ if(!metaMpl)return {jogos:0,linhas:[]};
+ if(metaLiga!=='combinado'){const l=metaMpl.ligas.find(x=>x.id===metaLiga);
+  return {jogos:l.jogos,linhas:l.herois.map(h=>({...h,jogos:l.jogos}))}}
+ const mapa={};let jogos=0;
+ metaMpl.ligas.forEach(l=>{jogos+=l.jogos;l.herois.forEach(h=>{
+  const a=mapa[h.heroi]||(mapa[h.heroi]={heroi:h.heroi,picks:0,bans:0,vitorias:0,derrotas:0,jogos:0});
+  a.picks+=h.picks;a.bans+=h.bans;a.vitorias+=h.vitorias;a.derrotas+=h.derrotas;a.jogos+=l.jogos})});
+ return {jogos,linhas:Object.values(mapa)}}
+function renderMeta(){
+ const fonte=document.getElementById('metaFonte');
+ if(!metaMpl){fonte.textContent='Base MPL não carregou (meta-mpl.json).';return}
+ fonte.textContent=`Fonte: ${metaMpl.fonte} · atualizado em ${metaMpl.atualizadoEm}. ${metaMpl.observacao}`;
+ const ligas=[['combinado','Combinado PH+ID+MY'],...metaMpl.ligas.map(l=>[l.id,`${l.nome} ${l.temporada}`])];
+ document.getElementById('metaLigas').innerHTML=ligas.map(([id,nome])=>
+  `<button class="${metaLiga===id?'on':''}" onclick="metaLiga='${id}';renderMeta()">${esc(nome)}</button>`).join('');
+ const {jogos,linhas}=linhasMeta();
+ linhas.forEach(h=>{h.presenca=(h.picks+h.bans)/h.jogos*100;
+  h.winrate=h.picks?h.vitorias/h.picks*100:0});
+ const chave={presenca:'presenca',picks:'picks',bans:'bans',winrate:'winrate'}[metaOrdem];
+ linhas.sort((a,b)=>b[chave]-a[chave]);
+ const maisPick=[...linhas].sort((a,b)=>b.picks-a.picks)[0];
+ const maisBan=[...linhas].sort((a,b)=>b.bans-a.bans)[0];
+ const cartao=(t,v)=>`<div class="resumo" style="min-width:180px"><div style="color:#b8b4a8;font-size:13px">${t}</div><b style="font-size:20px">${v}</b></div>`;
+ document.getElementById('metaContadores').innerHTML=
+  cartao('Jogos contados',jogos)+cartao('Heróis na base',linhas.length)+
+  cartao('Mais pickado',maisPick?`${esc(maisPick.heroi)} · ${maisPick.picks}`:'—')+
+  cartao('Mais banido',maisBan?`${esc(maisBan.heroi)} · ${maisBan.bans}`:'—');
+ const cab=(rotulo,campo)=>`<th style="text-align:left;padding:8px;cursor:pointer;color:#d8c690" onclick="metaOrdem='${campo}';renderMeta()">${rotulo}${metaOrdem===campo?' ▼':''}</th>`;
+ document.getElementById('metaTabela').innerHTML=
+  `<tr><th style="text-align:left;padding:8px;color:#d8c690">#</th>${cab('Herói','presenca')}${cab('Presença','presenca')}${cab('Picks','picks')}${cab('Bans','bans')}${cab('Win rate','winrate')}<th style="text-align:left;padding:8px;color:#d8c690">V–D</th></tr>`+
+  linhas.map((h,idx)=>`<tr style="border-top:1px solid #22345e">
+   <td style="padding:8px">${idx+1}</td>
+   <td style="padding:8px"><img src="heroes/${slug(h.heroi)}.png" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px"><b>${esc(h.heroi)}</b></td>
+   <td style="padding:8px"><b>${h.presenca.toFixed(1)}%</b><div style="height:6px;background:#22345e;border-radius:3px;margin-top:4px"><div style="height:6px;width:${Math.min(100,h.presenca)}%;background:#c9a227;border-radius:3px"></div></div></td>
+   <td style="padding:8px">${h.picks}</td><td style="padding:8px">${h.bans}</td>
+   <td style="padding:8px">${h.winrate.toFixed(1)}%</td>
+   <td style="padding:8px">${h.vitorias}–${h.derrotas}</td></tr>`).join('')}
 carregar();desenharPontos();mostrarPassos();renderScrims();renderPool();atualizarUltimoBackup();abrir('inicio');
 </script></body></html>
