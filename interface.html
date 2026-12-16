@@ -6,7 +6,10 @@ body{background:linear-gradient(rgba(5,5,8,.88),rgba(5,5,8,.94)),url(clare.webp?
 header{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:2px solid #c9a227;background:rgba(8,8,12,.92)}
 .logo{font-size:27px;font-weight:800;color:#e8e4d8;letter-spacing:2px;text-transform:uppercase}
 .ligas{margin-left:auto;display:flex;gap:8px}
-.ligas span{border:1px solid #c9a227;color:#d8c690;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700}
+.ligas span,.ligas button{border:1px solid #c9a227;color:#d8c690;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;background:transparent}
+.ligas button{cursor:pointer;transition:.15s;font-family:inherit}
+.ligas button:hover{background:rgba(201,162,39,.25);transform:translateY(-1px)}
+.ligas button.on{background:#c9a227;color:#0b0b0e;box-shadow:0 0 14px rgba(201,162,39,.55)}
 nav{display:flex;gap:6px;padding:12px 28px 0;flex-wrap:wrap}
 nav button{background:#141419;color:#ece9e2;border:1px solid #3a3a44;border-radius:12px 12px 0 0;
  padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer}
@@ -142,7 +145,11 @@ pre{background:rgba(10,10,14,.95);border:1px solid #3a3a44;border-radius:14px;pa
  #slideAtual{padding:24px}#slideAtual h1{font-size:30px}}
 </style></head><body>
 <header><div class="logo">⚔ MLBB · Análise de Treinos</div>
-<div class="ligas"><span>MPL PH</span><span>MPL ID</span><span>MPL Malaysia</span><span>v52</span></div></header>
+<div class="ligas">
+<button type="button" id="selo-PH" onclick="abrirLiga('PH')" title="Ver tudo da MPL Philippines">MPL PH</button>
+<button type="button" id="selo-ID" onclick="abrirLiga('ID')" title="Ver tudo da MPL Indonesia">MPL ID</button>
+<button type="button" id="selo-MY" onclick="abrirLiga('MY')" title="Ver tudo da MPL Malaysia">MPL Malaysia</button>
+<span>v53</span></div></header>
 <nav id="nav"></nav>
 <main>
 <section class="aba" id="aba-inicio">
@@ -2319,6 +2326,9 @@ function baixarSlidesRelatorio(){
 
 
 let metaLiga='combinado',metaOrdem='presenca';
+function sincronizarSelos(){['PH','ID','MY'].forEach(id=>{
+ const s=document.getElementById('selo-'+id);if(s)s.classList.toggle('on',metaLiga===id)})}
+function abrirLiga(id){metaLiga=id;abrir('meta')}
 function linhasMeta(){
  if(!metaMpl)return {jogos:0,linhas:[]};
  if(metaLiga!=='combinado'){const l=metaMpl.ligas.find(x=>x.id===metaLiga);
@@ -2329,6 +2339,7 @@ function linhasMeta(){
   a.picks+=h.picks;a.bans+=h.bans;a.vitorias+=h.vitorias;a.derrotas+=h.derrotas;a.jogos+=l.jogos})});
  return {jogos,linhas:Object.values(mapa)}}
 function renderMeta(){
+ sincronizarSelos();
  const fonte=document.getElementById('metaFonte');
  if(!metaMpl){fonte.textContent='Base MPL não carregou (meta-mpl.json).';return}
  fonte.textContent=`Fonte: ${metaMpl.fonte} · atualizado em ${metaMpl.atualizadoEm}. ${metaMpl.observacao}`;
