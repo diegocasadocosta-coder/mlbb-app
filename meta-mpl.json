@@ -1,0 +1,457 @@
+{
+ "fonte": "Liquipedia via MLBBDex (mlbbdex.com/en/esports), dados CC BY-SA 3.0",
+ "atualizadoEm": "2026-12-16",
+ "observacao": "Top 20 heróis por presença em cada liga; temporadas encerradas. Presença e win rate calculados no app a partir de picks/bans/vitórias/derrotas.",
+ "ligas": [
+  {
+   "id": "PH",
+   "nome": "MPL Philippines",
+   "temporada": "Season 18",
+   "jogos": 172,
+   "periodo": "2026-08-21 a 2026-10-25",
+   "revisaoFonte": "2026-12-03",
+   "herois": [
+    {
+     "heroi": "Freya",
+     "picks": 24,
+     "bans": 148,
+     "vitorias": 18,
+     "derrotas": 6
+    },
+    {
+     "heroi": "Atlas",
+     "picks": 35,
+     "bans": 133,
+     "vitorias": 22,
+     "derrotas": 13
+    },
+    {
+     "heroi": "Hirara",
+     "picks": 127,
+     "bans": 39,
+     "vitorias": 57,
+     "derrotas": 70
+    },
+    {
+     "heroi": "Paquito",
+     "picks": 71,
+     "bans": 81,
+     "vitorias": 42,
+     "derrotas": 29
+    },
+    {
+     "heroi": "Marcel",
+     "picks": 47,
+     "bans": 75,
+     "vitorias": 26,
+     "derrotas": 21
+    },
+    {
+     "heroi": "Barats",
+     "picks": 54,
+     "bans": 61,
+     "vitorias": 31,
+     "derrotas": 23
+    },
+    {
+     "heroi": "Uranus",
+     "picks": 42,
+     "bans": 72,
+     "vitorias": 21,
+     "derrotas": 21
+    },
+    {
+     "heroi": "Fanny",
+     "picks": 15,
+     "bans": 96,
+     "vitorias": 7,
+     "derrotas": 8
+    },
+    {
+     "heroi": "Nolan",
+     "picks": 63,
+     "bans": 36,
+     "vitorias": 36,
+     "derrotas": 27
+    },
+    {
+     "heroi": "Selena",
+     "picks": 36,
+     "bans": 63,
+     "vitorias": 17,
+     "derrotas": 19
+    },
+    {
+     "heroi": "Carmilla",
+     "picks": 49,
+     "bans": 45,
+     "vitorias": 22,
+     "derrotas": 27
+    },
+    {
+     "heroi": "Eudora",
+     "picks": 64,
+     "bans": 30,
+     "vitorias": 32,
+     "derrotas": 32
+    },
+    {
+     "heroi": "Belerick",
+     "picks": 68,
+     "bans": 25,
+     "vitorias": 36,
+     "derrotas": 32
+    },
+    {
+     "heroi": "Masha",
+     "picks": 13,
+     "bans": 74,
+     "vitorias": 9,
+     "derrotas": 4
+    },
+    {
+     "heroi": "Esmeralda",
+     "picks": 28,
+     "bans": 57,
+     "vitorias": 11,
+     "derrotas": 17
+    },
+    {
+     "heroi": "Valentina",
+     "picks": 46,
+     "bans": 34,
+     "vitorias": 21,
+     "derrotas": 25
+    },
+    {
+     "heroi": "Aulus",
+     "picks": 48,
+     "bans": 30,
+     "vitorias": 26,
+     "derrotas": 22
+    },
+    {
+     "heroi": "Zhuxin",
+     "picks": 44,
+     "bans": 34,
+     "vitorias": 25,
+     "derrotas": 19
+    },
+    {
+     "heroi": "Minotaur",
+     "picks": 56,
+     "bans": 20,
+     "vitorias": 26,
+     "derrotas": 30
+    },
+    {
+     "heroi": "Melissa",
+     "picks": 23,
+     "bans": 52,
+     "vitorias": 10,
+     "derrotas": 13
+    }
+   ]
+  },
+  {
+   "id": "ID",
+   "nome": "MPL Indonesia",
+   "temporada": "Season 18",
+   "jogos": 215,
+   "periodo": "2026-08-14 a 2026-11-08",
+   "revisaoFonte": "2026-12-07",
+   "herois": [
+    {
+     "heroi": "Freya",
+     "picks": 62,
+     "bans": 149,
+     "vitorias": 33,
+     "derrotas": 29
+    },
+    {
+     "heroi": "Atlas",
+     "picks": 66,
+     "bans": 133,
+     "vitorias": 33,
+     "derrotas": 33
+    },
+    {
+     "heroi": "Hirara",
+     "picks": 103,
+     "bans": 88,
+     "vitorias": 55,
+     "derrotas": 48
+    },
+    {
+     "heroi": "Paquito",
+     "picks": 102,
+     "bans": 79,
+     "vitorias": 45,
+     "derrotas": 57
+    },
+    {
+     "heroi": "Fanny",
+     "picks": 23,
+     "bans": 131,
+     "vitorias": 13,
+     "derrotas": 10
+    },
+    {
+     "heroi": "Marcel",
+     "picks": 35,
+     "bans": 114,
+     "vitorias": 23,
+     "derrotas": 12
+    },
+    {
+     "heroi": "Nolan",
+     "picks": 74,
+     "bans": 61,
+     "vitorias": 43,
+     "derrotas": 31
+    },
+    {
+     "heroi": "Zhuxin",
+     "picks": 68,
+     "bans": 56,
+     "vitorias": 34,
+     "derrotas": 34
+    },
+    {
+     "heroi": "Esmeralda",
+     "picks": 37,
+     "bans": 83,
+     "vitorias": 15,
+     "derrotas": 22
+    },
+    {
+     "heroi": "Carmilla",
+     "picks": 48,
+     "bans": 69,
+     "vitorias": 26,
+     "derrotas": 22
+    },
+    {
+     "heroi": "Uranus",
+     "picks": 56,
+     "bans": 60,
+     "vitorias": 25,
+     "derrotas": 31
+    },
+    {
+     "heroi": "Masha",
+     "picks": 27,
+     "bans": 88,
+     "vitorias": 14,
+     "derrotas": 13
+    },
+    {
+     "heroi": "Selena",
+     "picks": 52,
+     "bans": 53,
+     "vitorias": 21,
+     "derrotas": 31
+    },
+    {
+     "heroi": "Belerick",
+     "picks": 75,
+     "bans": 26,
+     "vitorias": 39,
+     "derrotas": 36
+    },
+    {
+     "heroi": "Aulus",
+     "picks": 69,
+     "bans": 29,
+     "vitorias": 36,
+     "derrotas": 33
+    },
+    {
+     "heroi": "Gloo",
+     "picks": 50,
+     "bans": 47,
+     "vitorias": 31,
+     "derrotas": 19
+    },
+    {
+     "heroi": "Melissa",
+     "picks": 34,
+     "bans": 53,
+     "vitorias": 18,
+     "derrotas": 16
+    },
+    {
+     "heroi": "Barats",
+     "picks": 42,
+     "bans": 44,
+     "vitorias": 19,
+     "derrotas": 23
+    },
+    {
+     "heroi": "Alice",
+     "picks": 49,
+     "bans": 36,
+     "vitorias": 27,
+     "derrotas": 22
+    },
+    {
+     "heroi": "Eudora",
+     "picks": 51,
+     "bans": 33,
+     "vitorias": 29,
+     "derrotas": 22
+    }
+   ]
+  },
+  {
+   "id": "MY",
+   "nome": "MPL Malaysia",
+   "temporada": "Season 18",
+   "jogos": 170,
+   "periodo": "2026-08-14 a 2026-11-01",
+   "revisaoFonte": "2026-12-03",
+   "herois": [
+    {
+     "heroi": "Freya",
+     "picks": 21,
+     "bans": 149,
+     "vitorias": 11,
+     "derrotas": 10
+    },
+    {
+     "heroi": "Atlas",
+     "picks": 42,
+     "bans": 108,
+     "vitorias": 21,
+     "derrotas": 21
+    },
+    {
+     "heroi": "Marcel",
+     "picks": 37,
+     "bans": 103,
+     "vitorias": 19,
+     "derrotas": 18
+    },
+    {
+     "heroi": "Paquito",
+     "picks": 78,
+     "bans": 61,
+     "vitorias": 40,
+     "derrotas": 38
+    },
+    {
+     "heroi": "Hirara",
+     "picks": 79,
+     "bans": 55,
+     "vitorias": 39,
+     "derrotas": 40
+    },
+    {
+     "heroi": "Uranus",
+     "picks": 63,
+     "bans": 63,
+     "vitorias": 35,
+     "derrotas": 28
+    },
+    {
+     "heroi": "Esmeralda",
+     "picks": 56,
+     "bans": 61,
+     "vitorias": 24,
+     "derrotas": 32
+    },
+    {
+     "heroi": "Nolan",
+     "picks": 66,
+     "bans": 36,
+     "vitorias": 33,
+     "derrotas": 33
+    },
+    {
+     "heroi": "Belerick",
+     "picks": 67,
+     "bans": 31,
+     "vitorias": 33,
+     "derrotas": 34
+    },
+    {
+     "heroi": "Fanny",
+     "picks": 16,
+     "bans": 80,
+     "vitorias": 4,
+     "derrotas": 12
+    },
+    {
+     "heroi": "Selena",
+     "picks": 42,
+     "bans": 52,
+     "vitorias": 24,
+     "derrotas": 18
+    },
+    {
+     "heroi": "Rafaela",
+     "picks": 50,
+     "bans": 43,
+     "vitorias": 32,
+     "derrotas": 18
+    },
+    {
+     "heroi": "Carmilla",
+     "picks": 32,
+     "bans": 60,
+     "vitorias": 18,
+     "derrotas": 14
+    },
+    {
+     "heroi": "Barats",
+     "picks": 51,
+     "bans": 38,
+     "vitorias": 27,
+     "derrotas": 24
+    },
+    {
+     "heroi": "Melissa",
+     "picks": 31,
+     "bans": 56,
+     "vitorias": 19,
+     "derrotas": 12
+    },
+    {
+     "heroi": "Obsidia",
+     "picks": 52,
+     "bans": 29,
+     "vitorias": 24,
+     "derrotas": 28
+    },
+    {
+     "heroi": "Zhuxin",
+     "picks": 45,
+     "bans": 36,
+     "vitorias": 20,
+     "derrotas": 25
+    },
+    {
+     "heroi": "Valentina",
+     "picks": 49,
+     "bans": 28,
+     "vitorias": 24,
+     "derrotas": 25
+    },
+    {
+     "heroi": "Alice",
+     "picks": 39,
+     "bans": 37,
+     "vitorias": 19,
+     "derrotas": 20
+    },
+    {
+     "heroi": "Masha",
+     "picks": 14,
+     "bans": 55,
+     "vitorias": 8,
+     "derrotas": 6
+    }
+   ]
+  }
+ ]
+}
